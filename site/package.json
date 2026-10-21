@@ -11,6 +11,6 @@
     "sync": "node scripts/sync.mjs"
   },
   "dependencies": {
-    "astro": "^6.1.5"
+    "astro": "^7.4.2"
   }
 }
