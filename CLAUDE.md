@@ -11,7 +11,7 @@ Read this first when picking up work in this repo.
 calibrated inference machinery, and a set of research programmes run on real data with honest uncertainties.
 
 **Research programmes** (one page each in [`docs/programmes/`](./docs/programmes/)):
-- **P1 Cosmic dipole** ([`dipole.md`](./docs/programmes/dipole.md)): Quaia/CatWISE/NVSS machinery; Euclid DR1 (21 Oct 2026).
+- **P1 Cosmic dipole** ([`dipole.md`](./docs/programmes/dipole.md)): Quaia/CatWISE/NVSS machinery; Euclid DR1-Foundation (12 Nov 2026; full DR1 mid-2027).
 - **P2 Accreting white dwarfs & recurrent novae** ([`novae.md`](./docs/programmes/novae.md)): T CrB status, the symbiotic RN family, "who's next".
 - **P3 Calibrated triage engines** ([`transients.md`](./docs/programmes/transients.md)): evidential classifiers + conformal gating, being rebuilt on real labelled data.
 - **P4 Theory threads** ([`theory.md`](./docs/programmes/theory.md)): idea ledger (inflation after ACT, f_NL, denoising, ...).

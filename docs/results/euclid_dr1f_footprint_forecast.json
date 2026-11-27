@@ -1,0 +1,119 @@
+{
+ "date": "2026-11-27",
+ "script": "scripts/dipole/euclid_dr1f_footprint_forecast.py",
+ "source": "https://eas.esac.esa.int/tap-server/tap dr1.mosaic_product (VIS)",
+ "n_tiles": 10990,
+ "tile_categories": {
+  "SCIENCE": 10990
+ },
+ "area_deg2_tile_cores": 2747.5,
+ "f_sky": 0.06660127944148495,
+ "abs_b_deg_percentiles_5_50_95": [
+  26.96228891392453,
+  44.117485450584205,
+  66.27992272413441
+ ],
+ "dec_range": [
+  -71.0,
+  79.5
+ ],
+ "caveat": "l=2-only leakage model (forecast.py), not mocks with the full C_l; gate check only.",
+ "by_nside": {
+  "32": {
+   "n_pix": 729,
+   "mask_area_deg2": 2447.3802694357623,
+   "real": [
+    {
+     "density_arcmin2": 30.0,
+     "n_sources": 296730000.0,
+     "sigma_shot": 0.0002194247725486496,
+     "sigma_leak": 0.0038370726047442304,
+     "sigma_total": 0.003843341437458647,
+     "snr": 1.899388883030652,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 42.52257802803132
+    },
+    {
+     "density_arcmin2": 0.08,
+     "n_sources": 791280.0,
+     "sigma_shot": 0.004249142449131351,
+     "sigma_leak": 0.0038370726047442304,
+     "sigma_total": 0.005725236914494338,
+     "snr": 1.2750564053548425,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 42.52257802803132
+    }
+   ],
+   "model_three_patch": [
+    {
+     "density_arcmin2": 30.0,
+     "n_sources": 296730000.0,
+     "sigma_shot": 0.00027263374516652076,
+     "sigma_leak": 0.0037443799537592143,
+     "sigma_total": 0.003754292263145929,
+     "snr": 1.9444410526214404,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 49.33082432135846
+    },
+    {
+     "density_arcmin2": 0.08,
+     "n_sources": 791280.0,
+     "sigma_shot": 0.005279529773220459,
+     "sigma_leak": 0.0037443799537592143,
+     "sigma_total": 0.006472543230016709,
+     "snr": 1.1278410573058706,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 49.33082432135846
+    }
+   ]
+  },
+  "64": {
+   "n_pix": 2871,
+   "mask_area_deg2": 2409.61205540126,
+   "real": [
+    {
+     "density_arcmin2": 30.0,
+     "n_sources": 296730000.0,
+     "sigma_shot": 0.00021802847303011976,
+     "sigma_leak": 0.003914034209187918,
+     "sigma_total": 0.003920102065730577,
+     "snr": 1.8621964116231555,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 41.99660804223332
+    },
+    {
+     "density_arcmin2": 0.08,
+     "n_sources": 791280.0,
+     "sigma_shot": 0.004222103225223433,
+     "sigma_leak": 0.003914034209187918,
+     "sigma_total": 0.005757240609453057,
+     "snr": 1.2679685452113676,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 41.99660804223332
+    }
+   ],
+   "model_three_patch": [
+    {
+     "density_arcmin2": 30.0,
+     "n_sources": 296730000.0,
+     "sigma_shot": 0.0002723299061859723,
+     "sigma_leak": 0.0036680548781165326,
+     "sigma_total": 0.0036781503730377516,
+     "snr": 1.9846931907710437,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 48.23740851956448
+    },
+    {
+     "density_arcmin2": 0.08,
+     "n_sources": 791280.0,
+     "sigma_shot": 0.005273645956662495,
+     "sigma_leak": 0.0036680548781165326,
+     "sigma_total": 0.006423859296801042,
+     "snr": 1.136388526385573,
+     "verdict": "DRESS REHEARSAL",
+     "condition_number": 48.23740851956448
+    }
+   ]
+  }
+ }
+}

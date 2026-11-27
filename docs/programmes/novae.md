@@ -20,6 +20,7 @@ calibrated "who's next" list across the Galaxy's symbiotic stars, tested backwar
 - **TESS flicker**: no significant periodicity in S24/25/51/78 (60 red-noise simulations per sector; the 300-sim run was interrupted).
 - **Family**: in quiescence RS Oph and V745 Sco are ~2,800× more UV-luminous than T CrB (±0.4–0.8 dex); T CrB's high state reached ~60× its own quiescence.
 - **1946 overlay**: the 2023 alignment is falsified; the Sep 2026 alignment implies ~2027.4.
+- **SU Lyn switched on (Oct 2026)**, from our UVOT photometry of Swift's last three pointings, 1–4 Oct: UVM2 11.66 on 2 Oct vs 14.7–14.8 in Mar–Apr 2023 (≈3.1 mag, ×18), brighter than its Nov 2015 discovery state (12.0), and fading 0.6 mag by 4 Oct. This puts a second prototype on the abrupt-state-change list (open question #9) next to T CrB's Sep 2026 collapse. Approximate zero points, no XRT yet. Data: `data/srn/su_lyn/` (`fetch_family_swift.py su_lyn`); ATel 18083/18086.
 
 ### Literature matrix (from the 2026-10-13 review; curated values with bibcodes in `celestrium/novae/literature.py`)
 
@@ -37,7 +38,7 @@ calibrated "who's next" list across the Galaxy's symbiotic stars, tested backwar
 
 ## Rerun / next queue
 
-1. **UV-recovery test** (pre-registered, 5–30 Nov 2026): orbit-locked obscuration vs accretion-state change.
+1. ~~**UV-recovery test**~~ (pre-registered, 5–30 Nov 2026): **lapsed, untestable**. Swift ended 23 Oct 2026 and the last T CrB pointing was 1 Oct. Orbit-locked obscuration vs state change is still open and needs a non-Swift UV/X proxy decided *before* the next dip.
 2. **Inversion v4**: add a nebular (Balmer) continuum component and an X-ray-luminosity energy budget; re-test whether Ṁ becomes identifiable (fuel-budget question vs Schaefer 2025's 7.4×10⁻⁴ M☉ ejecta).
 3. **Autocorrelation-aware UV/X test** (block bootstrap over visits).
 4. **DASCH plates**: real photometry of the 1930s–40s pre-eruption dip.

@@ -67,7 +67,7 @@ not "download Rubin images".
 | Jul 2025 | **SDSS-V DR19** | spectro census, BHM/MWM |
 | **24 Jun 2026** | Euclid **Q2** — Galactic Bulge Survey | stellar/microlensing; **off our cosmology axes** |
 | **Jul–Sep 2026** | Rubin **DP2** (deep coadds) | data-rights-gated; watch for open subsets |
-| **21 Oct 2026** | Euclid **DR1** (~1900 deg² wide) | ★ first deep optical/NIR, WISE/Gaia-independent → dipole test ([`euclid-dr1-prep.md`](../programmes/dipole.md)) |
+| **12 Nov 2026** | Euclid **DR1-Foundation** (~1900 deg² wide; full DR1 mid-2027) | ★ first deep optical/NIR, WISE/Gaia-independent → dipole test ([`euclid-dr1-prep.md`](../programmes/dipole.md)) |
 | **~late 2026** | **Gaia DR4** (full astrometry + epoch data) | huge: wide binaries (A), QSO astrometry, variability |
 | 2026 (rolling) | **SPHEREx** quick releases (all-sky NIR spectra) | ★ all-sky selection-independent — dipole sibling probe |
 | ~2027 | **DESI DR2**, Rubin **DR1** | next-gen spectro + optical; mostly forecast/prep now |
@@ -123,7 +123,7 @@ Access key: **open** (anonymous) · **have** (credential configured here) · **w
 | **NVSS, FIRST, VLASS, RACS, LoTSS** | radio continuum surveys (dipole; nova shocks) | open (CASDA download needs OPAL account: **want** if used) | `vizier.py`, `cutouts.py` ✓ |
 | **Planck PLA, ACT DR6, SPT** | CMB maps, lensing, SZ | open | — |
 | **GWOSC**, **GraceDB**, **IceCube/GCN** | GW strain/events; alerts | open | `transients/` |
-| **Euclid** Q1 / DR1 (21 Oct 2026) | deep optical/NIR wide survey | open (anonymous TAP; account for Datalabs) | `tap.py` |
+| **Euclid** Q1 / DR1-Foundation (12 Nov 2026) | deep optical/NIR wide survey | open (anonymous TAP; account for Datalabs) | `tap.py` |
 | **SIMBAD, VizieR, NED, CDS X-Match** | identifiers, published tables, cross-matching | open | `resolvers.py`, `vizier.py`, `xmatch.py` ✓ |
 | **ADS / SciX**, arXiv | literature, citations, BibTeX | **have** (`~/.ads/dev_key`); arXiv open | `ads.py` ✓ |
 | **CBAT** CBETs | nova/comet discovery telegrams | **gated** (subscription) | — |

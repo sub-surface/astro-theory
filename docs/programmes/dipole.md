@@ -1,6 +1,6 @@
 # P1 · Cosmic dipole (Euclid DR1 line)
 
-**Status**: active; **Euclid DR1 lands 2026-10-21** · **Code**: [`celestrium/dipole/`](../../celestrium/dipole/) · [`scripts/dipole/`](../../scripts/dipole/) · earlier pipeline in [`Archive/2026-06-G-dipole/`](../../Archive/2026-06-G-dipole/ARCHIVE.md)
+**Status**: active; **Euclid DR1-Foundation 2026-11-12** (DR1 slipped from 21 Oct; complete DR1 mid-2027) · **Code**: [`celestrium/dipole/`](../../celestrium/dipole/) · [`scripts/dipole/`](../../scripts/dipole/) · earlier pipeline in [`Archive/2026-06-G-dipole/`](../../Archive/2026-06-G-dipole/ARCHIVE.md)
 **Ledger**: EXP-2026-B, E, I, J, K, L, O, P, W, 01, 05
 
 ## What stands after the 2026-10-14 audit
@@ -13,7 +13,7 @@
 1. **Clustering-aware errors** for every dipole amplitude: lognormal/Gaussian mocks with the real mask and selection function (≥10³), or jackknife over sky patches. Requirement for any significance.
 2. **Purification without spatial priors**: retrain without (l, b), assert checkpoint loads, model the post-cut selection mask (fixes B, J, L).
 3. **Multi-tracer co-inference** with a working optimiser (verify max lnL(H2) ≥ max lnL(H1)) and overdispersed likelihood (fixes W).
-4. **Euclid DR1 day-one** (21 Oct): σ_D forecast on the real DR1 footprint first, then the measurement. The headline is a measurement with honest errors, whatever its sign.
+4. **Euclid DR1-Foundation day-one** (12 Nov 2026; was 21 Oct): σ_D forecast on the real DR1 footprint first, then the measurement. The headline is a measurement with honest errors, whatever its sign.
 
 ---
 
@@ -36,7 +36,8 @@ desk-tractable, uncrowded, high-stakes move is to be *ready to run on day one of
 | Release | Date | Relevance |
 |---|---|---|
 | Q2 — Galactic Bulge Survey | 24 Jun 2026 | **off our axes** (stars, one crowded field) |
-| **DR1 — ~1900 deg² wide** | **21 Oct 2026** | **the target dataset** |
+| **DR1-Foundation — ~1900 deg² wide** (images, catalogues, spectra) | **12 Nov 2026** (tentative; DR1 was 21 Oct, split by ESA's 15 Jun update) | **the target dataset** |
+| DR1 complete (adds clustering / weak-lensing products) | mid-2027 | official selection products |
 | DR2 / later wide | 2027+ | full-sky build-up → definitive dipole |
 
 ~4 months of prep window. DR1's ~1900 deg² is *not* full sky and *not* uniform — that is
@@ -96,6 +97,8 @@ On the ~1,900 deg² multi-patch footprint (f_sky ≈ 4.4% across EDF-N, EDF-S, E
 - **Strategic conclusion**: DR1 cannot decisively reject D_kin at 3σ without joint multipole
   deprojection or the full-sky DR2 release. October 2026 is definitively a **methods dress-rehearsal
   and cross-catalogue consistency audit**, not the final word.
+
+**Real-footprint rerun (2026-11-27, DR1-Foundation released 12 Nov)**: 10,990 VIS MER tiles from `dr1.mosaic_product` (≈2,750 deg² of tile cores, ≈2,410 deg² at ≥50% HEALPix coverage, dec −71…+79.5) replace the three-patch model. Galaxies at 30/arcmin² give σ_D = 0.0039, still leakage-dominated, so **1.86σ** (model: 1.98σ). A clean quasar sample at 0.08/arcmin² gives 1.27σ. **Verdict unchanged: dress rehearsal.** This is the same l=2-only leakage model; mocks with the full C_ℓ on this mask are the next step. The archive also has `dr1.phz_catalogue` (per-source photo-z) and the `vmpz_healpix_*` footprint, depth and bitmask products, which is the selection function we need. Script: `scripts/dipole/euclid_dr1f_footprint_forecast.py` → `docs/results/euclid_dr1f_footprint_forecast.json`.
 
 ## Implementations Built & Operational
 

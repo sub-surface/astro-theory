@@ -1,8 +1,9 @@
 """Fetch Swift/XRT (LSXPS per-ObsID light curves) and UVOT UV sky images for the other three
-Galactic symbiotic recurrent novae (RS Oph, V3890 Sgr, V745 Sco), then run aperture photometry.
+Galactic symbiotic recurrent novae (RS Oph, V3890 Sgr, V745 Sco), plus the low-accretion symbiotic
+SU Lyn (UVOT only; its Oct 2026 surge, ATel 18083/18086), then run aperture photometry.
 
 Output: data/srn/<slug>/lsxps/*.csv, data/srn/<slug>/uvot/*.img.gz, data/srn/<slug>/uvot_photometry.csv
-Usage: python scripts/novae/fetch_family_swift.py
+Usage: python scripts/novae/fetch_family_swift.py [slug ...]
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ TARGETS = {  # slug: (SIMBAD ra, dec, LSXPS source id)
     "rs_oph": (267.5548298, -6.7079113, 1239688),
     "v3890_sgr": (277.6803657, -24.0191513, 227919),
     "v745_sco": (268.8426087, -33.2495977, 518593),
+    "su_lyn": (100.72973935, 55.47423173, None),  # no LSXPS id looked up: UVOT only
 }
 
 
@@ -39,12 +41,14 @@ def main():
     import swifttools.ukssdc.data.SXPS as uds
     from astropy.time import Time
     sess = requests.Session()
-    for slug, (ra, dec, sid) in TARGETS.items():
+    wanted = sys.argv[1:] or list(TARGETS)
+    for slug, (ra, dec, sid) in ((k, TARGETS[k]) for k in wanted):
         out = ROOT / "data" / "srn" / slug
         (out / "lsxps").mkdir(parents=True, exist_ok=True)
         (out / "uvot").mkdir(parents=True, exist_ok=True)
-        lcs = uds.getLightCurves(sourceID=sid, cat="LSXPS", binning="obsid", timeFormat="MJD", bands="all",
-                                 returnData=True, saveData=False)
+        lcs = {} if sid is None else uds.getLightCurves(
+            sourceID=sid, cat="LSXPS", binning="obsid", timeFormat="MJD", bands="all",
+            returnData=True, saveData=False)
         for k, v in lcs.items():
             if hasattr(v, "to_csv"):
                 v.to_csv(out / "lsxps" / f"{k}.csv", index=False)
