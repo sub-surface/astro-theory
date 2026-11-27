@@ -23,7 +23,7 @@ Data: [CERN Open Data record 12341](https://opendata.cern.ch/record/12341), 61.5
 
 *Calibration on known resonances.* Fitted masses are low by a consistent per-mille amount: J/ψ -1.22 ± 0.04 ‰, ψ(2S) -1.19 ± 0.07 ‰, Υ(1S) -1.47 ± 0.06 ‰, Z -4.2 ± 0.04 ‰. That is about −1.2 ‰ at low mass growing to −4 ‰ at the Z, which is consistent with the missing muon momentum-scale corrections and final-state radiation pulling the Z peak down. Errors are inflated by √(deviance/dof) because the simple line shapes miss radiative tails. Relative resolution: about 1.0 % (J/ψ, Υ) to 1.5 % (Z). These points define the scan's σ(m).
 
-*Narrow-resonance scan.* The scan covers 12.8–18 GeV and 24–65 GeV: 206 masses, half-σ steps, ±6σ windows, and a local exp-cubic background. The 18–24 GeV band is excluded. It holds the HLT_Mu17_Mu8 turn-on knee, which appears in both opposite- and same-sign pairs and produces fake ±8σ "signals" for any smooth background. The window/order rule was fixed before looking at the 24–65 GeV region in detail and is logged in the script header. Local Z over the scan: mean 0.03, std 1.01, no |Z| > 3. **Largest excess: local 2.42σ at 30.6 GeV.** Against 1,000 background-only toys on Modal, **p_global = 0.63** (95% CI 0.60–0.66). In 95% of the toys the largest local excess is below 3.42σ. **No narrow dimuon resonance is seen.** At 28 GeV: local Z = +1.00, fitted yield 1072 ± 1067 events, 95% UL 2828 events. This inclusive sample is not the b-jet-tagged selection of the CMS hint, so the number neither confirms nor excludes it.
+*Narrow-resonance scan.* The scan covers 12.8–18 GeV and 24–65 GeV: 206 masses, half-σ steps, ±6σ windows, and a local exp-cubic background. The 18–24 GeV band is excluded. It holds the HLT_Mu17_Mu8 turn-on knee, which appears in both opposite- and same-sign pairs and produces fake ±8σ "signals" for any smooth background. The window/order rule is logged in the script header. **It was not pre-registered**: the diagnostic runs that chose it printed per-configuration local-Z summaries over the scan region, maxima included. For a null result this cannot inflate significance, but a future excess on this scan should be checked against the alternatives in the table of configurations (win 6/8/10 × order 2–6), not only the chosen one. Local Z over the scan: mean 0.03, std 1.01, no |Z| > 3. **Largest excess: local 2.42σ at 30.6 GeV.** Against 1,000 background-only toys on Modal, **p_global = 0.63** (95% CI 0.60–0.66). In 95% of the toys the largest local excess is below 3.42σ. **No narrow dimuon resonance is seen.** At 28 GeV: local Z = +1.00, fitted yield 1072 ± 1067 events, 95% UL 2828 events. This inclusive sample is not the b-jet-tagged selection of the CMS hint, so the number neither confirms nor excludes it.
 
 ![cms2012_dimuon_scan](../figures/particles/cms2012_dimuon_scan.png)
 
@@ -46,6 +46,15 @@ categories. This inclusive scan can show only whether something there is visible
 - **CMS 2016 NanoAOD** (Run 2, 13 TeV): the same dimuon machinery at higher energy. Also Higgs → 4ℓ as a showcase.
 - **ATLAS 13 TeV open data** (PHYSLITE, 2024/25): a cross-experiment check of anything seen in CMS.
 - **IceCube 10-year point-source release**: neutrino–source correlations with our catalogues (T CrB as a nova-shock neutrino target, AAS Nova 2026-11-17).
+
+## Scope: the CMS 28 GeV hint with open data (2026-11-27)
+
+- **Source:** the hint is in CMS-HIG-16-017 (arXiv:1808.01890).
+  - At 8 TeV: SR1 4.2σ local / 3.0σ global, SR2 2.9σ, m = 28.3 GeV, width 1.8 GeV.
+  - At 13 TeV (2016): SR1 +2.0σ, SR2 −1.4σ.
+- **Other searches:** ATLAS-CONF-2019-036 (139 fb⁻¹) sees nothing. No follow-up since; INSPIRE shows the topic dormant from 2023 to 2026.
+- **Open data:** CMS 2016 NanoAODv9 SingleMuon G+H (records 30530 and 30563, 16.4 fb⁻¹; validated runs 14220; luminosity 1059) has jets, b-tags and forward jets. The 2012 SingleMu B+C records (31127 and 31133, 11.5 fb⁻¹) have ak5 jets and CSV b-tags. Running it costs under $3 of Modal.
+- **Verdict:** this would only reproduce CMS on a subset of their own events, so it is not independent evidence. Worth doing only to validate a jets + b-tag pipeline, pre-registered first. The independent test would be ATLAS open data (13 TeV, 2015–16; availability not yet checked).
 
 ## Rerun / next queue
 

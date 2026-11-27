@@ -154,7 +154,7 @@ def test_fink_alert_broker() -> Dict[str, Any]:
     """Test Fink live time-domain alert API."""
     import requests
     t0 = time.perf_counter()
-    endpoint = "https://api.fink-portal.org/api/v1/latests"
+    endpoint = "https://api.ztf.fink-portal.org/api/v1/latests"
     try:
         resp = requests.post(endpoint, json={"class": "Supernova candidate", "n": 3}, timeout=8)
         elapsed = time.perf_counter() - t0

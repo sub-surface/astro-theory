@@ -46,6 +46,17 @@ calibrated "who's next" list across the Galaxy's symbiotic stars, tested backwar
 6. **TESS flicker census** of symbiotics and accreting WDs (extends `tcrb_tess_flicker.py`).
 7. Eruption playbook (calendar `tcrb-eruption-playbook`).
 
+## Gaia DR4 day (2 Dec 2026): pre-registered tests
+
+`scripts/novae/tcrb_gaia_dr4.py` with `celestrium/novae/orbit.py`. These are blind predictions, committed 2026-11-27:
+- **P1:** the epoch-RV orbit at P = 227.5528 d gives K = 23.8 ± 1.5 km/s.
+- **P2:** the RV conjunction agrees with the photometric ephemeris to within 0.05 in phase (mod 0.5).
+- **P3:** a free-period scan lands in 227.46–227.61 d.
+
+P4 (G-band ellipsoidal amplitude 0.105 mag) and P5 (BP−RP bluer through 2015, −0.32 ± 0.03 mag/yr) already hold on DR3. They are therefore not blind.
+
+**Proposed:** a T CrB-analogue census using DR4 epoch photometry and XP spectra plus eRASS1/WISE, with a bounded false-discovery rate. No coordinates would be used as features, and the hold-out would be by discovery survey. It must be pre-registered before 2 Dec.
+
 ## EXP-2026-Z · Hidden recurrent novae in a century of Harvard plates (pre-registered 2026-10-14)
 
 Written before any light curve beyond T CrB's was pulled. Thresholds below are fixed; changes after data are logged as amendments with reasons.

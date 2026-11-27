@@ -348,6 +348,24 @@ def cli_calendar(days: int = typer.Option(120, help="look-ahead window in days")
     _emit(payload, render)
 
 
+@app.command("alerts", rich_help_panel="Observatory Cockpit & Dashboard")
+def cli_alerts(all_sources: bool = typer.Option(False, "--all", help="ignore per-source cadences"),
+               show: int = typer.Option(15, help="print the top N items")):
+    """Poll anonymous feeds in celestrium/sources.json, score against programme watch terms, write a digest."""
+    from celestrium import alerts
+    r = alerts.run(all_sources=all_sources)
+
+    def render():
+        console.print(f"[bold]{r['kept']}[/] new relevant items, [red]{r['act']}[/] to act on -> {r['digest']}")
+        for k, v in sorted(r["status"].items()):
+            if not v.startswith("ok"):
+                console.print(f"[yellow]{k}[/]: {v}")
+        lines = [l for l in open(r["digest"], encoding="utf-8").read().splitlines() if l.startswith("- ")]
+        for l in lines[:show]:
+            console.print(l)
+    _emit(r, render)
+
+
 # --------------------------------------------------------------------------- #
 # Desk Shortcuts (Theory, Validation, Imaging)
 # --------------------------------------------------------------------------- #

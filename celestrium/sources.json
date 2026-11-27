@@ -1,0 +1,2379 @@
+{
+ "generated": "2026-11-27",
+ "note": "`sources` are polled by celestrium/alerts.py (auth none, rss/atom/json). `catalogue` is the full 88-entry landscape survey (endpoints verified 2026-11-27; auth needs listed) for reference and for future pollers (GCN Kafka, TNS, GraceDB, brokers).",
+ "sources": [
+  {
+   "id": "atel",
+   "name": "Astronomer's Telegram",
+   "protocol": "rss",
+   "url": "https://www.astronomerstelegram.org/?rss",
+   "auth": "none",
+   "cadence_h": 1,
+   "programmes": [
+    "P2",
+    "P3"
+   ]
+  },
+  {
+   "id": "arxiv-astro-ph-he-co-sr",
+   "name": "arXiv astro-ph.HE/CO/SR",
+   "protocol": "rss",
+   "url": "https://rss.arxiv.org/rss/astro-ph.HE+astro-ph.CO+astro-ph.SR",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  {
+   "id": "arxiv-astro-ph-ga-im",
+   "name": "arXiv astro-ph.GA/IM",
+   "protocol": "rss",
+   "url": "https://rss.arxiv.org/rss/astro-ph.GA+astro-ph.IM",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": []
+  },
+  {
+   "id": "arxiv-hep",
+   "name": "arXiv hep-ex/hep-ph",
+   "protocol": "rss",
+   "url": "https://rss.arxiv.org/rss/hep-ex+hep-ph",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P5"
+   ]
+  },
+  {
+   "id": "arxiv-gr-qc-math-ph",
+   "name": "arXiv gr-qc/math-ph",
+   "protocol": "rss",
+   "url": "https://rss.arxiv.org/rss/gr-qc+math-ph",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P4"
+   ]
+  },
+  {
+   "id": "fermi-sky-blog",
+   "name": "Fermi Sky Blog",
+   "protocol": "atom",
+   "url": "https://fermisky.blogspot.com/feeds/posts/default",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P5"
+   ]
+  },
+  {
+   "id": "esa-news",
+   "name": "ESA top news",
+   "protocol": "rss",
+   "url": "https://www.esa.int/rssfeed/TopNews",
+   "auth": "none",
+   "cadence_h": 12,
+   "programmes": []
+  },
+  {
+   "id": "nasa-science",
+   "name": "NASA Science",
+   "protocol": "rss",
+   "url": "https://science.nasa.gov/feed/",
+   "auth": "none",
+   "cadence_h": 12,
+   "programmes": []
+  },
+  {
+   "id": "roman-blog",
+   "name": "Roman blog",
+   "protocol": "rss",
+   "url": "https://science.nasa.gov/blogs/roman/feed/",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": []
+  },
+  {
+   "id": "rubin-community",
+   "name": "Rubin community forum",
+   "protocol": "rss",
+   "url": "https://community.lsst.org/latest.rss",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P3"
+   ]
+  },
+  {
+   "id": "eso-news",
+   "name": "ESO news",
+   "protocol": "rss",
+   "url": "https://www.eso.org/public/news/feed/",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": []
+  },
+  {
+   "id": "noirlab-news",
+   "name": "NOIRLab news",
+   "protocol": "rss",
+   "url": "https://noirlab.edu/public/news/feed/",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": []
+  },
+  {
+   "id": "cern-opendata",
+   "name": "CERN Open Data newest records",
+   "protocol": "json",
+   "url": "https://opendata.cern.ch/api/records/?sort=mostrecent&size=25",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P5"
+   ],
+   "json": {
+    "items": "hits.hits",
+    "title": "metadata.title",
+    "date": "created",
+    "summary": "metadata.abstract.description",
+    "link_template": "https://opendata.cern.ch/record/{id}"
+   }
+  },
+  {
+   "id": "inspire-dark-sector",
+   "name": "INSPIRE newest: dark matter / dimuon / dipole",
+   "protocol": "json",
+   "url": "https://inspirehep.net/api/literature?sort=mostrecent&size=50&q=t%20%22dark%20matter%22%20or%20t%20dimuon%20or%20t%20%22dark%20photon%22%20or%20t%20%22cosmic%20dipole%22&fields=titles,abstracts,control_number,created",
+   "auth": "none",
+   "cadence_h": 24,
+   "programmes": [
+    "P5",
+    "P1"
+   ],
+   "json": {
+    "items": "hits.hits",
+    "title": "metadata.titles.0.title",
+    "date": "created",
+    "summary": "metadata.abstracts.0.value",
+    "link_template": "https://inspirehep.net/literature/{id}"
+   }
+  }
+ ],
+ "catalogue": [
+  {
+   "id": "gcn-kafka",
+   "name": "NASA GCN Kafka (new GCN)",
+   "category": "alert",
+   "domain": "multi-messenger",
+   "endpoints": [
+    "kafka.gcn.nasa.gov:9092 (SASL_SSL OAUTHBEARER)",
+    "https://auth.gcn.nasa.gov/oauth2/token",
+    "https://gcn.nasa.gov/docs/client",
+    "https://gcn.nasa.gov/quickstart"
+   ],
+   "protocol": "Kafka",
+   "auth": "free-account",
+   "poll_cadence": "stream (long-lived consumer; GCN asks NOT to run short-lived high-frequency cron clients)",
+   "yields": [
+    "GRB",
+    "GW (igwn.gwalert)",
+    "neutrino",
+    "X-ray transient",
+    "FRB",
+    "optical counterpart"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (docs)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Every Kafka topic needs client_id/client_secret from a free self-service GCN account (gcn.nasa.gov/quickstart); no anonymous Kafka. Key topics: igwn.gwalert (LVK, JSON only since 8 Jul 2026), gcn.notices.icecube.gold_bronze_track_alerts, gcn.notices.icecube.lvk_nu_track_search, gcn.notices.einstein_probe.wxt.alert, gcn.notices.svom.voevent.{grm,eclairs,mxt} (vt not yet active), gcn.notices.chime.frb (offline until ~Jan 2027), gcn.notices.dsa110.frb, gcn.notices.maxi.gsc.{known,unknown}, gcn.notices.boom.alert, gcn.notices.km3net (schema exists; public stream still commissioning), gcn.classic.voevent.* / gcn.classic.text.* (FERMI_GBM_*, FERMI_LAT_*, MAXI, INTEGRAL, SK_SN, SNEWS, AMON ...). Classic VOEvent Transport Protocol retired 6 Apr 2026. Email delivery of public JSON notices available since Oct 2026 (also needs account)."
+  },
+  {
+   "id": "gcn-circulars",
+   "name": "GCN Circulars (archive + per-circular JSON)",
+   "category": "alert",
+   "domain": "multi-messenger",
+   "endpoints": [
+    "https://gcn.nasa.gov/circulars?format=json",
+    "https://gcn.nasa.gov/circulars/{N}.json",
+    "https://gcn.nasa.gov/circulars/archive.json.tar.gz",
+    "kafka topic gcn.circulars"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "15 min (increment N until 404) or daily tarball",
+   "yields": [
+    "human-written follow-up reports for GRB/GW/nu/FRB/EP events"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (42000.json; tarball 31.9 MB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous. Best low-tech poller: remember last circular number, GET /circulars/{N+1}.json until 404. /circulars/rss.xml and feed.xml are 404 (no RSS). Kafka topic gcn.circulars needs creds."
+  },
+  {
+   "id": "gcn-classic-web",
+   "name": "GCN Classic web tables (AMON IceCube gold/bronze, notices_l)",
+   "category": "alert",
+   "domain": "neutrino/gamma",
+   "endpoints": [
+    "https://gcn.gsfc.nasa.gov/amon_icecube_gold_bronze_events.html",
+    "https://gcn.gsfc.nasa.gov/notices_l/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "1 h",
+   "yields": [
+    "IceCube gold/bronze track list",
+    "per-event notice text"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Legacy but alive; HTML scraping only. Socket/email(capella2) legacy delivery still exists."
+  },
+  {
+   "id": "tns",
+   "name": "Transient Name Server (TNS) API",
+   "category": "alert",
+   "domain": "optical/FRB transients",
+   "endpoints": [
+    "https://www.wis-tns.org/api/get/search",
+    "https://www.wis-tns.org/api/get/object",
+    "https://www.wis-tns.org/system/files/tns_public_objects/tns_public_objects.csv.zip",
+    "https://www.wis-tns.org/system/files/tns_public_objects/tns_public_objects_YYYYMMDD.csv.zip"
+   ],
+   "protocol": "REST (POST form) / CSV.zip",
+   "auth": "token",
+   "poll_cadence": "daily CSV delta + on-demand object queries",
+   "yields": [
+    "new AT reports",
+    "classifications (SN types)",
+    "FRB names",
+    "AstroNotes"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "401 api/get/search; 403 public_objects zip without marker",
+    "checked": "2026-11-27"
+   },
+   "notes": "Needs a TNS user account + a Bot (created by a logged-in user; bot page gives tns_id, name, api_key). Every request must carry header User-Agent: tns_marker{\"tns_id\":ID,\"type\":\"bot\",\"name\":\"NAME\"} and api_key in POST body. Nightly full and per-day CSV.zip dumps of all public objects. Anonymous web /search?format=csv returned header only. Rate limits apply per bot. Weekly-reset sandbox exists (sandbox.wis-tns.org)."
+  },
+  {
+   "id": "tns-astronotes",
+   "name": "TNS AstroNotes",
+   "category": "alert",
+   "domain": "optical transients",
+   "endpoints": [
+    "https://www.wis-tns.org/astronotes"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "short reports (classifications, LVK counterparts)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Scrape; API via bot."
+  },
+  {
+   "id": "atel",
+   "name": "The Astronomer's Telegram",
+   "category": "alert",
+   "domain": "all wavelengths",
+   "endpoints": [
+    "https://www.astronomerstelegram.org/?rss",
+    "https://www.astronomerstelegram.org/?read=NNNNN"
+   ],
+   "protocol": "RSS",
+   "auth": "none",
+   "poll_cadence": "30-60 min",
+   "yields": [
+    "ATels: novae, outbursts, blazar flares, comet outbursts, X-ray binaries"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 text/xml (latest ATel 18169 on 2026-11-27)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous RSS, ~20 most recent. Ideal for keyword filters (T CrB, nova, symbiotic, LAT flare). '?rss+all' returns only 519 bytes - use '?rss'."
+  },
+  {
+   "id": "aavso-vsx",
+   "name": "AAVSO VSX API",
+   "category": "archive",
+   "domain": "variable stars",
+   "endpoints": [
+    "https://vsx.aavso.org/index.php?view=api.object&ident=T+CrB&format=json",
+    "https://vsx.aavso.org/index.php?view=api.list&fromra=..&format=json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "on demand",
+   "yields": [
+    "variable-star metadata, periods, types"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous."
+  },
+  {
+   "id": "aavso-aid",
+   "name": "AAVSO International Database (photometry delimited API)",
+   "category": "archive",
+   "domain": "variable stars",
+   "endpoints": [
+    "https://www.aavso.org/vsx/index.php?view=api.delim&ident=T+CrB&fromjd=2461360&delimiter=,"
+   ],
+   "protocol": "REST/CSV",
+   "auth": "none",
+   "poll_cadence": "6-24 h (per target)",
+   "yields": [
+    "recent observer photometry (e.g. T CrB)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 text/plain (38.6 kB for T CrB last ~7 d)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous delimited output works; good T CrB eruption tripwire (watch V brighter than ~6). apps.aavso.org/v2/data/ is the new web front end (200)."
+  },
+  {
+   "id": "aavso-vsp",
+   "name": "AAVSO Variable Star Plotter API",
+   "category": "archive",
+   "domain": "variable stars",
+   "endpoints": [
+    "https://app.aavso.org/vsp/api/chart/?star=T+CrB&fov=60&maglimit=12&format=json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "on demand",
+   "yields": [
+    "comparison-star sequences"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous."
+  },
+  {
+   "id": "aavso-alerts",
+   "name": "AAVSO Alert Notices / Observing Campaigns",
+   "category": "alert",
+   "domain": "variable stars",
+   "endpoints": [
+    "https://mintaka.aavso.org/tags/discovery",
+    "https://targettool.aavso.org/",
+    "https://archive.aavso.org/alert-notice-archive"
+   ],
+   "protocol": "HTML",
+   "auth": "none (Target Tool API needs free account token)",
+   "poll_cadence": "daily",
+   "yields": [
+    "Alert Notices (campaigns, HST/TESS coordinated obs, nova discoveries)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (mintaka, targettool); 404 for old /aavso-alert-notices, /rss.xml, /news",
+    "checked": "2026-11-27"
+   },
+   "notes": "AAVSO reorganised its site; old URLs 404 and no RSS found. Static archive not updated since Sep 2024; campaigns live in the Observing Campaigns app / Target Tool. Alert Notices also arrive by email list (needs subscription). Repo watchlist already tracks Alert Notice 875 (T CrB)."
+  },
+  {
+   "id": "alerce-ztf",
+   "name": "ALeRCE ZTF API",
+   "category": "alert",
+   "domain": "optical transients (ZTF)",
+   "endpoints": [
+    "https://api.alerce.online/ztf/v1/objects/",
+    "https://api.alerce.online/ztf/v1/classifiers",
+    "https://alerce.readthedocs.io/"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "1-6 h (filter by class + lastmjd)",
+   "yields": [
+    "classified ZTF objects (SN Ia/II/Ibc, AGN, CV/nova, variable stars), light curves, stamps"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (classifier query); bare /objects/?page_size=1 timed out (needs a filter)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous. Always pass classifier/class/order_by=lastmjd filters; unfiltered calls time out. ZTF still producing alerts on 2026-11-27 (lastmjd 61371.57 = today). ALeRCE also brokers Rubin; LSST multisurvey endpoint paths tried (api-lsst.alerce.online, /multisurvey/v1) returned 404 - check docs.",
+   "already_in_repo": "celestrium/archives/alerce.py"
+  },
+  {
+   "id": "fink-ztf",
+   "name": "Fink broker (ZTF) API",
+   "category": "alert",
+   "domain": "optical transients (ZTF)",
+   "endpoints": [
+    "https://api.ztf.fink-portal.org/api/v1/latests",
+    "https://api.ztf.fink-portal.org/api/v1/classes",
+    "https://api.fink-broker.org/api/v1/latests (legacy host)"
+   ],
+   "protocol": "REST/JSON (POST or GET)",
+   "auth": "none",
+   "poll_cadence": "1-6 h",
+   "yields": [
+    "latest alerts per class (SN candidate, Kilonova candidate, Early SN Ia, microlensing, SSO)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 on api.ztf.fink-portal.org; legacy api.fink-broker.org timed out (000)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Repo's stream.py uses the legacy host api.fink-broker.org which no longer answers - switch to api.ztf.fink-portal.org. Fink Kafka livestream (fink-client) needs registration.",
+   "already_in_repo": "celestrium/transients/stream.py (stale host)"
+  },
+  {
+   "id": "fink-lsst",
+   "name": "Fink broker (Rubin LSST) API",
+   "category": "alert",
+   "domain": "optical transients (Rubin)",
+   "endpoints": [
+    "https://api.lsst.fink-portal.org/api/v1/sources",
+    "https://api.lsst.fink-portal.org/api/v1/schema"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "6-24 h (data ~12 h after night)",
+   "yields": [
+    "Rubin diaSources/diaObjects with Fink classifications"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (endpoint answers; GET returns usage text)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous REST for LSST data; Kafka livestream needs registration."
+  },
+  {
+   "id": "lasair-ztf",
+   "name": "Lasair (ZTF)",
+   "category": "alert",
+   "domain": "optical transients (ZTF)",
+   "endpoints": [
+    "https://lasair-ztf.lsst.ac.uk/api/objects/"
+   ],
+   "protocol": "REST/JSON + Kafka",
+   "auth": "token",
+   "poll_cadence": "1-6 h",
+   "yields": [
+    "ZTF objects, Sherlock context classifications, user filter streams"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "401 (Authentication credentials were not provided)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Free account; token on 'My Profile'. 100 calls/h default."
+  },
+  {
+   "id": "lasair-lsst",
+   "name": "Lasair (Rubin LSST)",
+   "category": "alert",
+   "domain": "optical transients (Rubin)",
+   "endpoints": [
+    "https://api.lasair.lsst.ac.uk/api/cone/",
+    "/api/query/",
+    "/api/object/",
+    "/api/sherlock/",
+    "https://lasair-lsst.readthedocs.io/",
+    "https://lasair.lsst.ac.uk/"
+   ],
+   "protocol": "REST/JSON + Kafka",
+   "auth": "token",
+   "poll_cadence": "1-6 h; or Kafka filter stream",
+   "yields": [
+    "Rubin alerts, Sherlock host/context, SQL filters -> Kafka topics"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "401 on api (expected without token); web 200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Free account token; default 100 calls/h, 10k rows/query. Filters can be published as Kafka topics (lasair_<id><name>)."
+  },
+  {
+   "id": "antares",
+   "name": "ANTARES (NOIRLab) broker",
+   "category": "alert",
+   "domain": "optical transients (ZTF + Rubin)",
+   "endpoints": [
+    "https://api.antares.noirlab.edu/v1/loci",
+    "https://antares.noirlab.edu/"
+   ],
+   "protocol": "REST/JSON (JSON:API) + Kafka",
+   "auth": "none (REST); free account for Kafka streams",
+   "poll_cadence": "1-6 h",
+   "yields": [
+    "loci with tags (e.g. nuclear transient, high-amplitude variable), alert history"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous REST works (page[limit] param)."
+  },
+  {
+   "id": "ampel",
+   "name": "AMPEL broker",
+   "category": "alert",
+   "domain": "optical transients (ZTF + Rubin)",
+   "endpoints": [
+    "https://ampelproject.github.io/"
+   ],
+   "protocol": "custom (channel-based processing; T2/T3 outputs)",
+   "auth": "restricted",
+   "poll_cadence": "n/a",
+   "yields": [
+    "user-defined channel outputs"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (docs); ampel.zeuthen.desy.de timed out",
+    "checked": "2026-11-27"
+   },
+   "notes": "Not a public poll API; you run 'channels' on their infrastructure by arrangement. Results often reported to TNS/Fritz."
+  },
+  {
+   "id": "pitt-google",
+   "name": "Pitt-Google broker",
+   "category": "alert",
+   "domain": "optical transients (ZTF + Rubin)",
+   "endpoints": [
+    "https://mwvgroup.github.io/pittgoogle-client/",
+    "https://pitt-broker.readthedocs.io/"
+   ],
+   "protocol": "Google Pub/Sub + BigQuery",
+   "auth": "free-account (Google Cloud project)",
+   "poll_cadence": "stream",
+   "yields": [
+    "full alert stream + classifications (SuperNNova etc.)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (docs)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Requires your own GCP project and credentials; costs may apply on BigQuery."
+  },
+  {
+   "id": "babamul",
+   "name": "Babamul / BOOM (Caltech) broker",
+   "category": "alert",
+   "domain": "optical transients (ZTF + Rubin)",
+   "endpoints": [
+    "https://babamul.caltech.edu/"
+   ],
+   "protocol": "Kafka",
+   "auth": "free-account",
+   "poll_cadence": "stream",
+   "yields": [
+    "cross-matched ZTF+LSST alerts"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Live since 25 Feb 2026 with Rubin alerts. BOOM also emits GCN notices on gcn.notices.boom.alert."
+  },
+  {
+   "id": "rubin-alerts",
+   "name": "Rubin Observatory alert production (via brokers) + RSP Alerts API",
+   "category": "alert",
+   "domain": "optical transients (Rubin)",
+   "endpoints": [
+    "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers",
+    "https://rsp.lsst.io/guides/api/alerts.html",
+    "https://rtn-061.lsst.io/"
+   ],
+   "protocol": "Kafka (brokers only) / RSP API",
+   "auth": "restricted (raw stream to brokers; RSP needs data rights)",
+   "poll_cadence": "n/a",
+   "yields": [
+    "DIA alerts (diaSource, diaObject, cutouts)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (docs)",
+    "checked": "2026-11-27"
+   },
+   "notes": "LSST formally started 2026-06-29; alerts flowing to the 7 full-stream brokers (ALeRCE, AMPEL, ANTARES, Babamul, Fink, Lasair, Pitt-Google) since Feb 2026. The public route is via brokers (world-public alerts); the RSP 'Herald' alerts API needs Rubin data rights."
+  },
+  {
+   "id": "gracedb",
+   "name": "LVK GraceDB public superevents",
+   "category": "alert",
+   "domain": "gravitational waves",
+   "endpoints": [
+    "https://gracedb.ligo.org/api/superevents/?format=json&orderby=-created&query=category:%20Production",
+    "https://gracedb.ligo.org/superevents/public/O4/"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "15 min during a run; daily otherwise",
+   "yields": [
+    "GW superevents, FAR, p_astro, skymaps (bayestar/bilby FITS)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous. Latest Production event S251118cm (O4 ended 18 Nov 2025); since then only hourly MDC (mock data challenge) events MS2611xx - FILTER category=Production. Real-time route for IR1 is GCN Kafka igwn.gwalert (creds). observing.docs.ligo.org is behind Anubis bot challenge (200 but challenge page).",
+   "already_in_repo": "celestrium/transients/multimessenger.py"
+  },
+  {
+   "id": "gwosc",
+   "name": "GWOSC event catalogue API",
+   "category": "release",
+   "domain": "gravitational waves",
+   "endpoints": [
+    "https://gwosc.org/eventapi/json/allevents/",
+    "https://gwosc.org/eventapi/json/GWTC/",
+    "https://gwosc.org/api/v2/events?format=json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "confident events + parameters, strain data releases (GWTC-4 etc.)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON (allevents 1.27 MB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous."
+  },
+  {
+   "id": "lvk-plan",
+   "name": "LVK observing plans page",
+   "category": "calendar",
+   "domain": "gravitational waves",
+   "endpoints": [
+    "https://observing.docs.ligo.org/plan/",
+    "https://www.aei.mpg.de/gwastronomy"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "run dates (IR1, O5)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 but Anubis challenge (not machine-readable); AEI page 200",
+    "checked": "2026-11-27"
+   },
+   "notes": "AEI page (fetched today): IR1 six-month run 'targeting a mid-January 2027 start', LIGO+Virgo, possibly 2 of 3 detectors first, KAGRA later. O5 being reassessed."
+  },
+  {
+   "id": "icecube-gcn",
+   "name": "IceCube realtime alerts (via GCN)",
+   "category": "alert",
+   "domain": "neutrinos",
+   "endpoints": [
+    "https://gcn.nasa.gov/missions/icecube",
+    "kafka: gcn.notices.icecube.gold_bronze_track_alerts",
+    "kafka: gcn.notices.icecube.lvk_nu_track_search",
+    "kafka: gcn.classic.voevent.ICECUBE_ASTROTRACK_GOLD / _BRONZE / ICECUBE_CASCADE"
+   ],
+   "protocol": "Kafka (+ GCN Circulars)",
+   "auth": "free-account",
+   "poll_cadence": "stream",
+   "yields": [
+    "gold/bronze track alerts, cascades, LVK coincidence searches"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (mission page)",
+    "checked": "2026-11-27"
+   },
+   "notes": "New JSON gold/bronze topic since Feb 2026. HESE/EHE streams discontinued. Anonymous fallback: GCN circulars + AMON HTML table."
+  },
+  {
+   "id": "icecube-data",
+   "name": "IceCube data releases",
+   "category": "release",
+   "domain": "neutrinos",
+   "endpoints": [
+    "https://icecube.wisc.edu/science/data-releases/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "public event lists, IceCat-2, effective areas"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (/science/data-releases/); /data-releases/ 403",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "fermi-gbm",
+   "name": "Fermi GBM triggers",
+   "category": "alert",
+   "domain": "gamma rays",
+   "endpoints": [
+    "https://heasarc.gsfc.nasa.gov/FTP/fermi/data/gbm/triggers/2026/",
+    "https://heasarc.gsfc.nasa.gov/db-perl/W3Browse/w3table.pl?tablehead=name%3Dfermigtrig",
+    "kafka: gcn.classic.voevent.FERMI_GBM_*"
+   ],
+   "protocol": "HTTP directory / HEASARC table / Kafka",
+   "auth": "none (FTP/HEASARC); free-account (Kafka)",
+   "poll_cadence": "1 h",
+   "yields": [
+    "GRB triggers, TGFs, SGR bursts, localisations"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "fermi-lat",
+   "name": "Fermi LAT monitored sources: LCR, FAVA, weekly files",
+   "category": "alert",
+   "domain": "gamma rays",
+   "endpoints": [
+    "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/LightCurveRepository/",
+    "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/FAVA/",
+    "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/weekly/",
+    "https://fermisky.blogspot.com/feeds/posts/default"
+   ],
+   "protocol": "HTML/JSON (LCR API) / Atom (Fermi Sky Blog)",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "blazar flares, novae in gamma rays (e.g. T CrB at eruption), weekly all-sky photons"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (all; blog Atom 120 kB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Fermi Sky Blog Atom feed is a clean weekly digest of LAT flares. LCR has a JSON query API per source. Relevant to P5 Fermi 20 GeV halo work (weekly photon files)."
+  },
+  {
+   "id": "swift",
+   "name": "Neil Gehrels Swift Observatory",
+   "category": "archive",
+   "domain": "X-ray/UV/gamma",
+   "endpoints": [
+    "https://swift.gsfc.nasa.gov/",
+    "https://swift.gsfc.nasa.gov/archive/grb_table/",
+    "https://heasarc.gsfc.nasa.gov/docs/swift/archive/"
+   ],
+   "protocol": "HTML/HEASARC",
+   "auth": "none",
+   "poll_cadence": "none (mission over)",
+   "yields": [
+    "archival only"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "ENDED: last science obs 20 Oct 2026, operations terminated 23 Oct 2026, re-entered 4 Nov 2026 12:39 UTC over North Sumatra. GCN Swift notice topics now silent. Final archival GI call deadline 28 Jan 2027. Drop Swift from any live poller; keep HEASARC archive queries."
+  },
+  {
+   "id": "einstein-probe",
+   "name": "Einstein Probe (EP) WXT alerts + archive",
+   "category": "alert",
+   "domain": "X-ray transients",
+   "endpoints": [
+    "kafka: gcn.notices.einstein_probe.wxt.alert",
+    "https://gcn.nasa.gov/missions/einstein-probe",
+    "https://ep.bao.ac.cn/ep/",
+    "https://www.cosmos.esa.int/web/einstein-probe/data/"
+   ],
+   "protocol": "Kafka JSON (~1 min latency) / HTML / ESA archive",
+   "auth": "free-account (Kafka); none (circulars, public archive)",
+   "poll_cadence": "stream; or 15-min circular poll",
+   "yields": [
+    "fast X-ray transients (EP yymmdda), localisation, count rate"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (GCN mission page; ep.bao.ac.cn); ep data_center path 404",
+    "checked": "2026-11-27"
+   },
+   "notes": "Most EP results also appear as GCN Circulars (anonymous). Public archive: FXT L2/L3 via ESA EPSA; 6-12 month proprietary period."
+  },
+  {
+   "id": "svom",
+   "name": "SVOM (ECLAIRs/GRM/MXT/VT)",
+   "category": "alert",
+   "domain": "gamma/X-ray/optical",
+   "endpoints": [
+    "kafka: gcn.notices.svom.voevent.grm",
+    "kafka: gcn.notices.svom.voevent.eclairs",
+    "kafka: gcn.notices.svom.voevent.mxt",
+    "https://gcn.nasa.gov/missions/svom",
+    "https://www.svom.eu/en/home/"
+   ],
+   "protocol": "Kafka (VOEvent XML)",
+   "auth": "free-account",
+   "poll_cadence": "stream",
+   "yields": [
+    "GRB triggers, slews, MXT positions"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (mission page, svom.eu)",
+    "checked": "2026-11-27"
+   },
+   "notes": "VT topic not active yet. With Swift gone, SVOM + EP + Fermi are the GRB backbone."
+  },
+  {
+   "id": "chime-frb",
+   "name": "CHIME/FRB real-time notices + catalogues",
+   "category": "alert",
+   "domain": "fast radio bursts",
+   "endpoints": [
+    "kafka: gcn.notices.chime.frb",
+    "https://www.chime-frb.ca/catalog",
+    "https://www.chime-frb.ca/catalog2"
+   ],
+   "protocol": "Kafka JSON / HTML+downloads",
+   "auth": "free-account (Kafka); none (catalogue)",
+   "poll_cadence": "stream (when back) / monthly",
+   "yields": [
+    "FRB notices + retractions; Catalog 2 (4539 bursts)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 catalog/catalog2; /voevents 404",
+    "checked": "2026-11-27"
+   },
+   "notes": "Alerts OFFLINE since 18 Oct 2026 for hardware upgrade; expected return January 2027 (GCN news 29 Oct 2026)."
+  },
+  {
+   "id": "dsa110",
+   "name": "DSA-110 FRB notices",
+   "category": "alert",
+   "domain": "fast radio bursts",
+   "endpoints": [
+    "kafka: gcn.notices.dsa110.frb"
+   ],
+   "protocol": "Kafka JSON",
+   "auth": "free-account",
+   "poll_cadence": "stream",
+   "yields": [
+    "localised FRBs"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "not tested (topic named in GCN news Feb 2026)",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "maxi",
+   "name": "MAXI GSC transients",
+   "category": "alert",
+   "domain": "X-ray",
+   "endpoints": [
+    "kafka: gcn.notices.maxi.gsc.known",
+    "kafka: gcn.notices.maxi.gsc.unknown",
+    "https://maxi.riken.jp/top/index.html"
+   ],
+   "protocol": "Kafka JSON / HTML",
+   "auth": "free-account (Kafka); none (web)",
+   "poll_cadence": "stream / daily",
+   "yields": [
+    "X-ray nova/outburst detections, known-source flares"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (web)",
+    "checked": "2026-11-27"
+   },
+   "notes": "JSON topics since Jul 2026."
+  },
+  {
+   "id": "gaia-alerts",
+   "name": "Gaia Science Alerts (Cambridge)",
+   "category": "archive",
+   "domain": "optical transients",
+   "endpoints": [
+    "http://gsaweb.ast.cam.ac.uk/alerts/alerts.csv",
+    "http://gsaweb.ast.cam.ac.uk/alerts/alertsindex"
+   ],
+   "protocol": "CSV/HTML",
+   "auth": "none",
+   "poll_cadence": "none (frozen)",
+   "yields": [
+    "historic Gaia alerts (27,076 total)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 text/csv (3.96 MB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "RETIRED: Gaia science observations ended 15 Jan 2025, passivated 27 Mar 2025; no new alerts. Keep as static archive only."
+  },
+  {
+   "id": "asassn",
+   "name": "ASAS-SN transients + Sky Patrol",
+   "category": "alert",
+   "domain": "optical transients/variables",
+   "endpoints": [
+    "https://www.astronomy.ohio-state.edu/asassn/transients.html",
+    "https://asas-sn.osu.edu/",
+    "https://asas-sn.osu.edu/variables"
+   ],
+   "protocol": "HTML (big table) / web light-curve server",
+   "auth": "none (Sky Patrol v2 python client may need free account)",
+   "poll_cadence": "6-12 h",
+   "yields": [
+    "ASASSN-yy designations, CVs, novae, bright SNe"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (transients table 8.7 MB HTML)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Scrape transients.html (large). Sky Patrol light curves on demand."
+  },
+  {
+   "id": "blackgem",
+   "name": "BlackGEM",
+   "category": "alert",
+   "domain": "optical transients (south)",
+   "endpoints": [
+    "https://www.blackgem.org/"
+   ],
+   "protocol": "HTML",
+   "auth": "restricted",
+   "poll_cadence": "n/a",
+   "yields": [
+    "reports via TNS/GCN"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "timeout (000) twice",
+    "checked": "2026-11-27"
+   },
+   "notes": "No public alert API found; discoveries appear on TNS (BlackGEM group) and GCN Circulars - poll those instead."
+  },
+  {
+   "id": "goto",
+   "name": "GOTO (Gravitational-wave Optical Transient Observer)",
+   "category": "alert",
+   "domain": "optical transients",
+   "endpoints": [
+    "https://goto-observatory.org/",
+    "https://goto-observatory.org/news/"
+   ],
+   "protocol": "HTML",
+   "auth": "restricted",
+   "poll_cadence": "n/a",
+   "yields": [
+    "reports via TNS/GCN"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "No public alert API; discoveries go to TNS and GCN Circulars."
+  },
+  {
+   "id": "km3net",
+   "name": "KM3NeT neutrino alerts + open data",
+   "category": "alert",
+   "domain": "neutrinos",
+   "endpoints": [
+    "kafka: gcn.notices.km3net (schema: https://gcn.nasa.gov/docs/schema/v7.2.3/gcn/notices/km3net/alert.schema.json)",
+    "https://www.km3net.org/",
+    "https://open-data.km3net.de/"
+   ],
+   "protocol": "Kafka JSON/VOEvent (planned) / VO server",
+   "auth": "free-account (Kafka)",
+   "poll_cadence": "stream (once live)",
+   "yields": [
+    "cosmic-neutrino alerts (p-value, 50% radius)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 km3net.org; open-data.km3net.de timed out; GCN km3net mission page 404",
+    "checked": "2026-11-27"
+   },
+   "notes": "Public alert stream still in commissioning (May 2026 abstracts: 'imminent'); schema already in GCN. KM3-230213A-type events -> watch."
+  },
+  {
+   "id": "snews",
+   "name": "SNEWS 2.0 / Super-K SN alerts",
+   "category": "alert",
+   "domain": "neutrinos (core-collapse SN)",
+   "endpoints": [
+    "https://snews2.org/",
+    "https://gcn.nasa.gov/missions/snews",
+    "https://gcn.nasa.gov/missions/sksn",
+    "kafka: gcn.classic.voevent.SNEWS / SK_SN"
+   ],
+   "protocol": "Kafka / email",
+   "auth": "free-account (GCN); SNEWS direct subscription is by request",
+   "poll_cadence": "stream",
+   "yields": [
+    "Galactic supernova neutrino burst (rare: ~1-3 per century)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Cheap to subscribe; essentially never fires but is the single highest-value alert."
+  },
+  {
+   "id": "auger",
+   "name": "Pierre Auger Observatory open data",
+   "category": "release",
+   "domain": "UHE cosmic rays",
+   "endpoints": [
+    "https://opendata.auger.org/",
+    "https://opendata.auger.org/data.php"
+   ],
+   "protocol": "HTML/ZIP downloads",
+   "auth": "none",
+   "poll_cadence": "quarterly",
+   "yields": [
+    "10% public event sample, dipole/anisotropy data"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "No real-time alerts. Relevant to P1 (UHECR dipole cross-check)."
+  },
+  {
+   "id": "swpc",
+   "name": "NOAA SWPC space-weather alerts",
+   "category": "alert",
+   "domain": "space weather",
+   "endpoints": [
+    "https://services.swpc.noaa.gov/products/alerts.json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "15-60 min",
+   "yields": [
+    "geomagnetic storm/radio blackout/proton alerts"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "Already used in celestrium/explore/space_weather.py.",
+   "already_in_repo": "celestrium/explore/space_weather.py"
+  },
+  {
+   "id": "cneos",
+   "name": "JPL CNEOS close approaches / SBDB",
+   "category": "alert",
+   "domain": "solar system",
+   "endpoints": [
+    "https://ssd-api.jpl.nasa.gov/cad.api",
+    "https://ssd-api.jpl.nasa.gov/sbdb.api"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "NEO close approaches, small-body orbits"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "",
+   "already_in_repo": "config GLOBAL_FEED_EXECUTORS 'neo'"
+  },
+  {
+   "id": "mpc",
+   "name": "Minor Planet Center NEOCP + MPECs",
+   "category": "alert",
+   "domain": "solar system",
+   "endpoints": [
+    "https://minorplanetcenter.net/iau/NEO/neocp.txt",
+    "https://minorplanetcenter.net/mpec/RecentMPECs.html"
+   ],
+   "protocol": "text/HTML",
+   "auth": "none",
+   "poll_cadence": "1 h",
+   "yields": [
+    "NEO confirmation candidates, MPECs (incl. comets)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "celestrak",
+   "name": "Celestrak GP elements",
+   "category": "alert",
+   "domain": "satellites",
+   "endpoints": [
+    "https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "daily (do not hammer: Celestrak rate-limits)",
+   "yields": [
+    "TLE/OMM"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "",
+   "already_in_repo": "config GLOBAL_FEED_EXECUTORS 'satellite'"
+  },
+  {
+   "id": "treasuremap",
+   "name": "GW Treasure Map",
+   "category": "alert",
+   "domain": "gravitational waves (EM follow-up pointings)",
+   "endpoints": [
+    "https://treasuremap.space/api/v1/"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "token (free account)",
+   "poll_cadence": "per GW event",
+   "yields": [
+    "telescope pointings/coverage for GW events"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "404 at bare /api/v1/ (needs endpoint + api_token)",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "fritz-skyportal",
+   "name": "Fritz / SkyPortal (ZTF+partners)",
+   "category": "alert",
+   "domain": "optical transients",
+   "endpoints": [
+    "https://fritz.science/"
+   ],
+   "protocol": "REST",
+   "auth": "restricted (ZTF partnership)",
+   "poll_cadence": "n/a",
+   "yields": [
+    "ZTF partnership sources"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (login page)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Not available to us."
+  },
+  {
+   "id": "gaia",
+   "name": "ESA Gaia archive + news",
+   "category": "release",
+   "domain": "astrometry",
+   "endpoints": [
+    "https://www.cosmos.esa.int/web/gaia/news",
+    "https://www.cosmos.esa.int/web/gaia/dr4",
+    "https://gea.esac.esa.int/archive/",
+    "https://gea.esac.esa.int/tap-server/tap"
+   ],
+   "protocol": "HTML / TAP",
+   "auth": "none (TAP anonymous; free account for async quotas)",
+   "poll_cadence": "daily until DR4, then weekly",
+   "yields": [
+    "DR4 (2 Dec 2026), errata, IoW"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "DR4 planned Wed 2 Dec 2026 (ESA news 7 May 2026, reconfirmed in Oct 2026 notices); archive expected down 'a handful of working days' before. DR5 ~2030. The /news/-/asset_publisher/rss URL returns the HTML page, not RSS - scrape the news page."
+  },
+  {
+   "id": "euclid",
+   "name": "ESA Euclid releases (Euclid Data Space, IRSA, ESA TAP)",
+   "category": "release",
+   "domain": "optical/NIR survey",
+   "endpoints": [
+    "https://www.cosmos.esa.int/web/euclid/dr1-timeline",
+    "https://eas.esac.esa.int/tap-server/tap",
+    "https://irsa.ipac.caltech.edu/Missions/euclid.html"
+   ],
+   "protocol": "HTML / TAP",
+   "auth": "none (public data); free ESA account for Data Space notebooks",
+   "poll_cadence": "weekly",
+   "yields": [
+    "DR1-Foundation (12 Nov 2026, done), full DR1 (mid-2027)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 timeline + TAP",
+    "checked": "2026-11-27"
+   },
+   "notes": "Timeline page says DR1-Foundation Nov 2026 and full DR1 'mid-2027' (repo watchlist has 16 Jun 2027 from euclid-dr1 page). /web/euclid/news is 404.",
+   "already_in_repo": "celestrium/archives/tap.py"
+  },
+  {
+   "id": "plato",
+   "name": "ESA PLATO",
+   "category": "calendar",
+   "domain": "exoplanets/asteroseismology",
+   "endpoints": [
+    "https://www.cosmos.esa.int/web/plato",
+    "https://www.esa.int/plato"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "launch date, commissioning"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Launch 'planned for January 2027' on Ariane 6 (ESA mission page; Mar 2026 video 'beginning of 2027'). cosmos page last updated 22 Oct 2026 gives no exact date."
+  },
+  {
+   "id": "esa-news",
+   "name": "ESA top news RSS",
+   "category": "literature",
+   "domain": "space science",
+   "endpoints": [
+    "https://www.esa.int/rssfeed/TopNews"
+   ],
+   "protocol": "RSS",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "press releases"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 rss+xml",
+    "checked": "2026-11-27"
+   },
+   "notes": "Space_Science-specific feeds tried returned 404; TopNews works."
+  },
+  {
+   "id": "mast",
+   "name": "MAST (STScI) API + TAP",
+   "category": "archive",
+   "domain": "UV/optical/IR (HST, JWST, TESS, Roman)",
+   "endpoints": [
+    "https://mast.stsci.edu/api/v0/invoke",
+    "https://mast.stsci.edu/vo-tap/api/v0.1/caom/capabilities",
+    "https://archive.stsci.edu/news"
+   ],
+   "protocol": "REST/JSON + TAP",
+   "auth": "none (public); MAST token for exclusive-access data",
+   "poll_cadence": "on demand; news weekly",
+   "yields": [
+    "observations, HLSPs, TESS sectors, Roman early data"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "",
+   "already_in_repo": "celestrium/archives/mast.py"
+  },
+  {
+   "id": "heasarc",
+   "name": "HEASARC (Xamin TAP, What's New)",
+   "category": "archive",
+   "domain": "high-energy",
+   "endpoints": [
+    "https://heasarc.gsfc.nasa.gov/xamin/vo/tap",
+    "https://heasarc.gsfc.nasa.gov/docs/heasarc/whatsnew.html",
+    "https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/active.html"
+   ],
+   "protocol": "TAP / HTML",
+   "auth": "none",
+   "poll_cadence": "weekly (whatsnew)",
+   "yields": [
+    "new mission tables, Fermi/NICER/NuSTAR/XRISM/IXPE/EP data"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (TAP, whatsnew 464 kB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "No RSS found (heasarc_news.html/.rss 404).",
+   "already_in_repo": "celestrium/archives/heasarc.py"
+  },
+  {
+   "id": "irsa",
+   "name": "IRSA (IPAC) TAP + front page",
+   "category": "archive",
+   "domain": "IR (WISE, Spitzer, SPHEREx, Euclid, ZTF)",
+   "endpoints": [
+    "https://irsa.ipac.caltech.edu/TAP",
+    "https://irsa.ipac.caltech.edu/frontpage/"
+   ],
+   "protocol": "TAP / HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "SPHEREx QR/DR, Euclid mirrors, ZTF DRs, NEOWISE"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "No RSS (news.xml/irsa_news.rss 404). Scrape frontpage."
+  },
+  {
+   "id": "spherex",
+   "name": "SPHEREx data releases (IRSA)",
+   "category": "release",
+   "domain": "IR spectral survey",
+   "endpoints": [
+    "https://caltech-ipac.github.io/spherex-archive-documentation/spherex-data-releases/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "weekly (QR3 drops weekly)",
+   "yields": [
+    "QR3 weekly spectral images, DR1 (Nov 2026, incl. All-Sky Cube), catalog v1 (Aug 2027), DR2 + catalog v2 (Dec 2027)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "roman",
+   "name": "Nancy Grace Roman Space Telescope",
+   "category": "release",
+   "domain": "NIR survey",
+   "endpoints": [
+    "https://science.nasa.gov/blogs/roman/feed/",
+    "https://roman.ipac.caltech.edu/",
+    "https://roman.gsfc.nasa.gov/"
+   ],
+   "protocol": "RSS / HTML",
+   "auth": "none",
+   "poll_cadence": "daily (blog RSS)",
+   "yields": [
+    "first images (7 Dec 2026), science ops Jan 2027, data via MAST (no proprietary period)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (blog RSS 87.7 kB)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Launched 30 Aug 2026 (Falcon Heavy). First images livestream Mon 7 Dec 2026 15:30 EST at AGU San Francisco."
+  },
+  {
+   "id": "nasa-science-rss",
+   "name": "NASA Science RSS",
+   "category": "literature",
+   "domain": "space science",
+   "endpoints": [
+    "https://science.nasa.gov/feed/",
+    "https://www.nasa.gov/feed/"
+   ],
+   "protocol": "RSS",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "press releases"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "rubin-releases",
+   "name": "Rubin data previews / DR schedule + Community forum",
+   "category": "release",
+   "domain": "optical survey",
+   "endpoints": [
+    "https://rtn-011.lsst.io/",
+    "https://dp1.lsst.io/",
+    "https://dp2.lsst.io/",
+    "https://community.lsst.org/latest.rss"
+   ],
+   "protocol": "HTML / RSS (Discourse)",
+   "auth": "none (docs); data rights for RSP data",
+   "poll_cadence": "daily (forum RSS)",
+   "yields": [
+    "DP2 (full, Oct-Dec 2026), DR1 (~mid-2028)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (forum RSS 83.5 kB; RTN-011 v10.0 2026-11-19)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Early DP2 (coadds) out 27 Jul 2026 to data-rights holders; full DP2 (visit + difference images) expected Oct-Dec 2026; DR1 anticipated by end Jun 2028. Discourse also supports per-category RSS e.g. /c/news/.rss."
+  },
+  {
+   "id": "desi",
+   "name": "DESI public data",
+   "category": "release",
+   "domain": "spectroscopy",
+   "endpoints": [
+    "https://data.desi.lbl.gov/public/",
+    "https://data.desi.lbl.gov/doc/releases/"
+   ],
+   "protocol": "HTTP directory",
+   "auth": "none (DR1); DR2 dir currently 401",
+   "poll_cadence": "monthly",
+   "yields": [
+    "DR1 public; DR2 (3-yr) public release 'by early 2027'"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 public/; 401 public/dr2/ (not yet public)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Tripwire: poll https://data.desi.lbl.gov/public/dr2/ - flips from 401 to 200 on release.",
+   "already_in_repo": "celestrium/archives/datalab_desi.py"
+  },
+  {
+   "id": "sdss",
+   "name": "SDSS-V data releases",
+   "category": "release",
+   "domain": "spectroscopy",
+   "endpoints": [
+    "https://www.sdss.org/dr20/",
+    "https://www.sdss.org/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "DR20 (30 Jul 2026), DR21 (2027)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "/science/data-release-schedule/ 404. DR21 'currently scheduled for 2027' (homepage).",
+   "already_in_repo": "celestrium/archives/sdss.py"
+  },
+  {
+   "id": "lamost",
+   "name": "LAMOST data releases",
+   "category": "release",
+   "domain": "spectroscopy",
+   "endpoints": [
+    "https://www.lamost.org/public/?locale=en",
+    "https://www.lamost.org/lmusers/"
+   ],
+   "protocol": "HTML",
+   "auth": "none (public DRs); account for proprietary",
+   "poll_cadence": "monthly",
+   "yields": [
+    "DR-n international public releases (yearly cadence)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "4most",
+   "name": "4MOST",
+   "category": "release",
+   "domain": "spectroscopy",
+   "endpoints": [
+    "https://www.4most.eu/cms/",
+    "https://www.4most.eu/cms/news/"
+   ],
+   "protocol": "HTML",
+   "auth": "restricted (consortium; ESO archive later)",
+   "poll_cadence": "monthly",
+   "yields": [
+    "survey start news"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "ORR-3 passed 30 Sep 2026; survey ops expected to start ~Oct-Nov 2026. Public data via ESO archive later."
+  },
+  {
+   "id": "erosita",
+   "name": "eROSITA-DE releases",
+   "category": "release",
+   "domain": "X-ray all-sky",
+   "endpoints": [
+    "https://erosita.mpe.mpg.de/",
+    "https://erosita.mpe.mpg.de/dr2/",
+    "https://erosita.mpe.mpg.de/erass/"
+   ],
+   "protocol": "HTML/FITS",
+   "auth": "none",
+   "poll_cadence": "quarterly",
+   "yields": [
+    "DR2 (31 Jul 2026, eRASS:3 catalogues), DR3 second half 2028"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "alma",
+   "name": "ALMA Science Archive + news",
+   "category": "archive",
+   "domain": "mm/sub-mm",
+   "endpoints": [
+    "https://almascience.org/tap",
+    "https://almascience.eso.org/tap/capabilities",
+    "https://almascience.org/news"
+   ],
+   "protocol": "TAP / HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "public data after 12-month proprietary"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (TAP both mirrors; news)",
+    "checked": "2026-11-27"
+   },
+   "notes": "No RSS (news/RSS 404)."
+  },
+  {
+   "id": "lofar",
+   "name": "LOFAR surveys (LoTSS)",
+   "category": "release",
+   "domain": "radio",
+   "endpoints": [
+    "https://lofar-surveys.org/releases.html"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "quarterly",
+   "yields": [
+    "LoTSS-DR3 (A&A Mar 2026; 13.7M sources)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "meerkat",
+   "name": "SARAO MeerKAT archive",
+   "category": "archive",
+   "domain": "radio",
+   "endpoints": [
+    "https://archive.sarao.ac.za/"
+   ],
+   "protocol": "HTML/API",
+   "auth": "free-account",
+   "poll_cadence": "n/a",
+   "yields": [
+    "visibilities, MIGHTEE/MeerKAT surveys"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "casda",
+   "name": "CSIRO ASKAP Science Data Archive (RACS, EMU, VAST, WALLABY)",
+   "category": "archive",
+   "domain": "radio",
+   "endpoints": [
+    "https://casda.csiro.au/casda_vo_tools/tap",
+    "https://data.csiro.au/domain/casda",
+    "https://emu-survey.org/"
+   ],
+   "protocol": "TAP",
+   "auth": "none (TAP); free OPAL account for cutouts/downloads",
+   "poll_cadence": "monthly",
+   "yields": [
+    "RACS, EMU, VAST catalogues"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (TAP capabilities)",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "cern-opendata",
+   "name": "CERN Open Data portal",
+   "category": "release",
+   "domain": "particle physics",
+   "endpoints": [
+    "https://opendata.cern.ch/api/records/?size=5&sort=mostrecent",
+    "https://opendata.cern.ch/docs/"
+   ],
+   "protocol": "REST/JSON (Invenio)",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "new CMS/ATLAS/LHCb/ALICE datasets, software, docs"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON (records API)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Poll 'mostrecent' sort and diff record ids. Latest big releases: CMS 2016 (Apr 2024), ATLAS 2015-16 research (Jul 2024). CMS policy implies 2017-18 data next; no 2026 release date found."
+  },
+  {
+   "id": "hepdata",
+   "name": "HEPData",
+   "category": "release",
+   "domain": "particle physics",
+   "endpoints": [
+    "https://www.hepdata.net/search/?q=&format=json&sort_by=latest",
+    "https://www.hepdata.net/record/ins{INSPIRE_ID}?format=json"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "tabulated results from LHC/other experiments"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "403 (bot-protection page for curl UA, all variants)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Anonymous API exists but returned 403 to our generic client; may need a descriptive UA / slower rate. Verify from the poller host."
+  },
+  {
+   "id": "inspire",
+   "name": "INSPIRE-HEP REST API",
+   "category": "literature",
+   "domain": "HEP/astro-particle",
+   "endpoints": [
+    "https://inspirehep.net/api/literature?q=...&sort=mostrecent",
+    "https://inspirehep.net/api/conferences",
+    "https://inspirehep.net/api/experiments"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "papers, citations, conference listings, experiment pages"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 JSON",
+    "checked": "2026-11-27"
+   },
+   "notes": "No token. Rate limit ~15 req/5 s. Use for hep-ex/hep-ph + LZ/XENONnT/PandaX papers."
+  },
+  {
+   "id": "lz",
+   "name": "LZ experiment",
+   "category": "release",
+   "domain": "dark matter direct detection",
+   "endpoints": [
+    "https://lz.lbl.gov/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "results, data releases (HEPData)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "Sep 2026: 220 live-day WIMP search with single unexplained event at 2.6 sigma ('not claiming DM') - matches repo's LZ230616 watch. No GitHub org found (404)."
+  },
+  {
+   "id": "xenonnt",
+   "name": "XENONnT",
+   "category": "release",
+   "domain": "dark matter direct detection",
+   "endpoints": [
+    "https://xenonexperiment.org/",
+    "https://api.github.com/orgs/XENONnT/repos?sort=updated"
+   ],
+   "protocol": "HTML / GitHub API",
+   "auth": "none (GitHub API 60 req/h unauth)",
+   "poll_cadence": "weekly",
+   "yields": [
+    "results, public data/likelihood releases on GitHub"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "GitHub org activity is a useful release tripwire."
+  },
+  {
+   "id": "pandax",
+   "name": "PandaX-4T",
+   "category": "release",
+   "domain": "dark matter direct detection",
+   "endpoints": [
+    "https://pandax.sjtu.edu.cn/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "results"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 on retry (first try timed out)",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "planck-pla",
+   "name": "Planck Legacy Archive",
+   "category": "archive",
+   "domain": "CMB",
+   "endpoints": [
+    "https://pla.esac.esa.int/"
+   ],
+   "protocol": "HTML / AIO API",
+   "auth": "none",
+   "poll_cadence": "none (frozen; PR4 latest)",
+   "yields": [
+    "maps, likelihoods"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (pla-sl data-action without params 500)",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "lambda",
+   "name": "NASA LAMBDA (CMB products: ACT, SPT, Planck, etc.)",
+   "category": "release",
+   "domain": "CMB",
+   "endpoints": [
+    "https://lambda.gsfc.nasa.gov/news/",
+    "https://lambda.gsfc.nasa.gov/product/act/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "weekly",
+   "yields": [
+    "new CMB products (ACT DR6 maps/lensing, SPT-3G spectra, joint likelihoods)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (no RSS; news_rss.xml 404)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Best single tripwire for ACT/SPT releases: scrape /news/."
+  },
+  {
+   "id": "spt",
+   "name": "SPT public data",
+   "category": "release",
+   "domain": "CMB",
+   "endpoints": [
+    "https://pole.uchicago.edu/public/data/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "SPT-3G products"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "nanograv",
+   "name": "NANOGrav data",
+   "category": "release",
+   "domain": "gravitational waves (PTA)",
+   "endpoints": [
+    "https://nanograv.org/science/data",
+    "https://zenodo.org/api/records?q=NANOGrav&sort=mostrecent"
+   ],
+   "protocol": "HTML / Zenodo REST",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "15-yr products; 20-yr data set (forthcoming, date unconfirmed)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "ipta",
+   "name": "IPTA data releases",
+   "category": "release",
+   "domain": "gravitational waves (PTA)",
+   "endpoints": [
+    "https://ipta4gw.org/data-release/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "IPTA DR3 (in preparation, no date)"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "zenodo",
+   "name": "Zenodo REST (community/keyword search)",
+   "category": "release",
+   "domain": "general",
+   "endpoints": [
+    "https://zenodo.org/api/records?q=...&sort=mostrecent"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "dataset DOIs (LVK, PTA, CHIME, IceCube...)"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "not separately tested",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "gaia-tap-vizier",
+   "name": "CDS VizieR / SIMBAD / X-Match",
+   "category": "archive",
+   "domain": "catalogues",
+   "endpoints": [
+    "https://tapvizier.cds.unistra.fr/TAPVizieR/tap",
+    "https://simbad.cds.unistra.fr/simbad/sim-tap",
+    "https://cdsxmatch.cds.unistra.fr/xmatch/api/v1/sync"
+   ],
+   "protocol": "TAP / REST",
+   "auth": "none",
+   "poll_cadence": "on demand",
+   "yields": [
+    "catalogue rows, new VizieR catalogues"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "000 timeouts / 404 from this host today",
+    "checked": "2026-11-27"
+   },
+   "notes": "Repo already uses these (vizier.py, xmatch.py); failures today look like a network path issue from this machine, not auth. Re-test.",
+   "already_in_repo": "celestrium/archives/vizier.py, xmatch.py"
+  },
+  {
+   "id": "noirlab-datalab",
+   "name": "NOIRLab Astro Data Lab",
+   "category": "archive",
+   "domain": "optical surveys (DES, Legacy, DESI, SMASH)",
+   "endpoints": [
+    "https://datalab.noirlab.edu/"
+   ],
+   "protocol": "TAP/REST",
+   "auth": "none (anon TAP); free account for storage",
+   "poll_cadence": "on demand",
+   "yields": [],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": "",
+   "already_in_repo": "celestrium/archives/datalab_desi.py"
+  },
+  {
+   "id": "eso-noirlab-news",
+   "name": "ESO + NOIRLab press RSS",
+   "category": "literature",
+   "domain": "ground-based astronomy",
+   "endpoints": [
+    "https://www.eso.org/public/news/feed/",
+    "https://noirlab.edu/public/news/feed/"
+   ],
+   "protocol": "RSS",
+   "auth": "none",
+   "poll_cadence": "daily",
+   "yields": [
+    "press releases"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 rss+xml",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "hess-dl3",
+   "name": "H.E.S.S. DL3 public data",
+   "category": "release",
+   "domain": "VHE gamma",
+   "endpoints": [
+    "https://www.mpi-hd.mpg.de/HESS/pages/dl3-dr1/"
+   ],
+   "protocol": "HTML/FITS",
+   "auth": "none",
+   "poll_cadence": "none (static)",
+   "yields": [],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "ctao",
+   "name": "CTAO",
+   "category": "calendar",
+   "domain": "VHE gamma",
+   "endpoints": [
+    "https://www.ctao.org/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "construction news"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "lhaaso",
+   "name": "LHAASO",
+   "category": "release",
+   "domain": "UHE gamma/cosmic rays",
+   "endpoints": [
+    "http://english.ihep.cas.cn/lhaaso/"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "catalogues"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "arxiv-rss",
+   "name": "arXiv RSS/Atom (per category)",
+   "category": "literature",
+   "domain": "all",
+   "endpoints": [
+    "https://rss.arxiv.org/rss/astro-ph",
+    "https://rss.arxiv.org/rss/astro-ph.HE+astro-ph.CO+astro-ph.SR",
+    "https://rss.arxiv.org/atom/hep-ex",
+    "https://rss.arxiv.org/rss/hep-ph",
+    "https://rss.arxiv.org/rss/gr-qc"
+   ],
+   "protocol": "RSS/Atom",
+   "auth": "none",
+   "poll_cadence": "daily after ~00:00 UTC Sun-Thu announcements",
+   "yields": [
+    "new submissions + cross-lists"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200 (all; today's feeds empty - US holiday / no announcement 27 Nov)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Combine categories with '+'. Categories of interest: astro-ph.{CO,HE,SR,GA,IM,EP}, hep-ex, hep-ph, hep-th, gr-qc, physics.ins-det. skipDays Sat/Sun."
+  },
+  {
+   "id": "arxiv-api",
+   "name": "arXiv API + OAI-PMH",
+   "category": "literature",
+   "domain": "all",
+   "endpoints": [
+    "https://export.arxiv.org/api/query?search_query=cat:astro-ph.HE&sortBy=submittedDate",
+    "https://oaipmh.arxiv.org/oai"
+   ],
+   "protocol": "Atom / OAI-PMH",
+   "auth": "none",
+   "poll_cadence": "daily (respect 1 request / 3 s)",
+   "yields": [
+    "keyword/category searches, bulk metadata harvest"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "200",
+    "checked": "2026-11-27"
+   },
+   "notes": ""
+  },
+  {
+   "id": "ads",
+   "name": "NASA ADS API",
+   "category": "literature",
+   "domain": "astronomy",
+   "endpoints": [
+    "https://api.adsabs.harvard.edu/v1/search/query",
+    "https://ui.adsabs.harvard.edu/user/settings/token"
+   ],
+   "protocol": "REST/JSON",
+   "auth": "token",
+   "poll_cadence": "daily",
+   "yields": [
+    "papers, citations, ATel/GCN bibcodes, libraries"
+   ],
+   "verified": {
+    "ok": true,
+    "http": "401 without token (expected)",
+    "checked": "2026-11-27"
+   },
+   "notes": "Free token from ADS account settings; 5000 req/day. Repo client exists.",
+   "already_in_repo": "celestrium/archives/ads.py"
+  },
+  {
+   "id": "aas-meetings",
+   "name": "AAS meetings (press conferences)",
+   "category": "calendar",
+   "domain": "astronomy",
+   "endpoints": [
+    "https://aas.org/meetings/aas249"
+   ],
+   "protocol": "HTML",
+   "auth": "none",
+   "poll_cadence": "monthly",
+   "yields": [
+    "meeting dates, press-conference schedule"
+   ],
+   "verified": {
+    "ok": false,
+    "http": "not curl-tested (dates from aas.org via search)",
+    "checked": "2026-11-27"
+   },
+   "notes": "AAS 249: 10-14 Jan 2027, Salt Lake City."
+  }
+ ],
+ "upcoming": [
+  {
+   "id": "gaia-dr4",
+   "start": "2026-12-02",
+   "end": null,
+   "kind": "release",
+   "target": "Gaia",
+   "title": "Gaia DR4 (66 months; epoch astrometry/photometry, RVS spectra, exoplanet/binary catalogues)",
+   "check": "Archive down a few working days beforehand; pull T CrB/V347 Nor epoch data, rerun sky export.",
+   "source": "https://www.cosmos.esa.int/web/gaia/news (7 May 2026 + 8 Oct 2026 notices)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "confirmed (already in watchlist)"
+  },
+  {
+   "id": "roman-first-images",
+   "start": "2026-12-07",
+   "end": null,
+   "kind": "release",
+   "target": "Roman",
+   "title": "Roman Space Telescope first images (NASA livestream at AGU, 15:30 EST)",
+   "check": "Images on nasa.gov; science ops from Jan 2027.",
+   "source": "https://www.spacelaunchschedule.com/space-news/nasa-invites-media-public-to-view-roman-telescopes-first-images/ (NASA media advisory)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "confirmed"
+  },
+  {
+   "id": "rubin-dp2-full",
+   "start": "2026-10-01",
+   "end": "2026-12-31",
+   "kind": "release",
+   "target": "Rubin",
+   "title": "Rubin full Data Preview 2 (visit + difference images)",
+   "check": "Data-rights holders only.",
+   "source": "https://community.lsst.org/t/early-data-preview-2-is-now-available/12346 (Full DP2 expected Oct-Dec 2026)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "window (already in watchlist as rubin-dp2)"
+  },
+  {
+   "id": "aas-249",
+   "start": "2027-01-10",
+   "end": "2027-01-14",
+   "kind": "release",
+   "target": "community",
+   "title": "AAS 249 meeting (press conferences; typical venue for new results)",
+   "check": "",
+   "source": "https://aas.org/meetings/aas249",
+   "group": "meetings",
+   "status": "open",
+   "confidence": "confirmed"
+  },
+  {
+   "id": "lvk-ir1-start",
+   "start": "2027-01-15",
+   "end": "2027-01-31",
+   "kind": "release",
+   "target": "LVK",
+   "title": "LVK Intermediate Run 1 (IR1) start, six-month run",
+   "check": "Switch GraceDB poll to 15 min; subscribe igwn.gwalert.",
+   "source": "https://www.aei.mpg.de/gwastronomy ('targeting a mid-January 2027 start', fetched 2026-11-27)",
+   "group": "alert streams",
+   "status": "open",
+   "confidence": "targeted (already in watchlist)"
+  },
+  {
+   "id": "chime-alerts-return",
+   "start": "2027-01-01",
+   "end": "2027-01-31",
+   "kind": "release",
+   "target": "CHIME/FRB",
+   "title": "CHIME/FRB real-time notices return after hardware upgrade",
+   "check": "",
+   "source": "https://gcn.nasa.gov/news (29 Oct 2026 item)",
+   "group": "alert streams",
+   "status": "open",
+   "confidence": "expected"
+  },
+  {
+   "id": "plato-launch",
+   "start": "2027-01-01",
+   "end": "2027-01-31",
+   "kind": "release",
+   "target": "PLATO",
+   "title": "PLATO launch (Ariane 6, Kourou)",
+   "check": "",
+   "source": "https://www.esa.int/plato (launch planned January 2027)",
+   "group": "missions",
+   "status": "open",
+   "confidence": "planned (watchlist window is Jan-Apr 2027)"
+  },
+  {
+   "id": "swift-final-gi",
+   "start": "2027-01-28",
+   "end": null,
+   "kind": "deadline",
+   "target": "Swift",
+   "title": "Swift final archival Guest Investigator proposal deadline",
+   "check": "",
+   "source": "https://gcn.nasa.gov/news (29 Oct 2026)",
+   "group": "missions",
+   "status": "open",
+   "confidence": "confirmed"
+  },
+  {
+   "id": "desi-dr2",
+   "start": "2027-01-01",
+   "end": "2027-06-30",
+   "kind": "release",
+   "target": "DESI",
+   "title": "DESI DR2 public release (first 3 years; data.desi.lbl.gov/public/dr2 currently 401)",
+   "check": "Tripwire: poll public/dr2/ for 401->200.",
+   "source": "https://arxiv.org/abs/2505.17230 ('scheduled for release by early 2027')",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "approximate (already in watchlist)"
+  },
+  {
+   "id": "csst-launch",
+   "start": "2027-01-01",
+   "end": "2027-06-30",
+   "kind": "release",
+   "target": "CSST",
+   "title": "Xuntian / CSST launch (Long March 5B)",
+   "check": "",
+   "source": "https://www.space.com/astronomy/china-previews-how-powerful-its-new-xuntian-space-telescope-will-be-ahead-of-2027-launch-video",
+   "group": "missions",
+   "status": "open",
+   "confidence": "approximate (no official date)"
+  },
+  {
+   "id": "euclid-dr1-full",
+   "start": "2027-06-16",
+   "end": null,
+   "kind": "release",
+   "target": "Euclid",
+   "title": "Euclid DR1 complete (LE3 clustering + weak-lensing)",
+   "check": "",
+   "source": "https://www.cosmos.esa.int/web/euclid/dr1-timeline (mid-2027); euclid-dr1 page (16 Jun 2027)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "planned (already in watchlist)"
+  },
+  {
+   "id": "spherex-catalog-v1",
+   "start": "2027-08-01",
+   "end": "2027-08-31",
+   "kind": "release",
+   "target": "SPHEREx",
+   "title": "SPHEREx High Reliability Source Catalog V1",
+   "check": "",
+   "source": "https://caltech-ipac.github.io/spherex-archive-documentation/spherex-data-releases/",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "planned (already in watchlist)"
+  },
+  {
+   "id": "spherex-dr2",
+   "start": "2027-12-01",
+   "end": "2027-12-31",
+   "kind": "release",
+   "target": "SPHEREx",
+   "title": "SPHEREx DR2 with High Reliability Source Catalog V2",
+   "check": "",
+   "source": "https://caltech-ipac.github.io/spherex-archive-documentation/spherex-data-releases/",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "planned"
+  },
+  {
+   "id": "sdss-dr21",
+   "start": "2027-01-01",
+   "end": "2027-12-31",
+   "kind": "release",
+   "target": "SDSS-V",
+   "title": "SDSS DR21",
+   "check": "",
+   "source": "https://www.sdss.org/ ('next data release will be DR21, currently scheduled for 2027')",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "year only"
+  },
+  {
+   "id": "eclipse-2027-08-02",
+   "start": "2027-08-02",
+   "end": null,
+   "kind": "observable",
+   "target": "Sun",
+   "title": "Total solar eclipse (N Africa / Spain)",
+   "check": "",
+   "source": "https://eclipse.gsfc.nasa.gov/",
+   "group": "sky events",
+   "status": "open",
+   "confidence": "astronomical (already in watchlist)"
+  },
+  {
+   "id": "spherex-qr2-sunset",
+   "start": "2027-02-01",
+   "end": "2027-02-28",
+   "kind": "deadline",
+   "target": "SPHEREx",
+   "title": "SPHEREx QR2 direct downloads end",
+   "check": "Grab any QR2 files still needed.",
+   "source": "https://caltech-ipac.github.io/spherex-archive-documentation/spherex-data-releases/ (QR2 available through Feb 2027)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "confirmed"
+  },
+  {
+   "id": "erosita-dr3",
+   "start": "2028-07-01",
+   "end": "2028-12-31",
+   "kind": "release",
+   "target": "eROSITA",
+   "title": "eROSITA-DE DR3",
+   "check": "Outside 2027 window; listed for completeness.",
+   "source": "https://erosita.mpe.mpg.de/erass/ (second half of 2028)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "planned"
+  },
+  {
+   "id": "rubin-dr1",
+   "start": "2028-01-01",
+   "end": "2028-06-30",
+   "kind": "release",
+   "target": "Rubin",
+   "title": "Rubin LSST DR1",
+   "check": "Outside 2027 window.",
+   "source": "https://rubinobservatory.org/for-scientists/resources/early-science (DR1 anticipated by end of June 2028)",
+   "group": "data releases",
+   "status": "open",
+   "confidence": "planned"
+  }
+ ]
+}

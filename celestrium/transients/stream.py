@@ -247,7 +247,7 @@ class FinkLiveAlertSource(AlertSource):
     Gracefully falls back to high-throughput synthetic alert burst generation if
     the remote network connection times out or DNS resolution is unavailable.
     """
-    def __init__(self, fink_url: str = "https://api.fink-broker.org/api/v1/latests", timeout_sec: float = 3.0):
+    def __init__(self, fink_url: str = "https://api.ztf.fink-portal.org/api/v1/latests", timeout_sec: float = 3.0):
         self.fink_url = fink_url
         self.timeout_sec = timeout_sec
         self.fallback = RubinBurstSimulator()
