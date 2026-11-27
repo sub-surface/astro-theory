@@ -134,12 +134,12 @@ def _sep(v1, v2):
 
 
 @app.local_entrypoint()
-def main(n_h0: int = 2000, per: int = 50, n_cal: int = 100, samples: str = "catwise,quaia20,quaia205", tag: str = ""):
+def main(n_h0: int = 2000, per: int = 50, n_cal: int = 100, samples: str = "catwise,quaia20,quaia205", tag: str = "", maps: str = "quasar_maps.npz"):
     import numpy as np
     import astropy.units as u
     from astropy.coordinates import SkyCoord
     from astropy_healpix import HEALPix
-    M = np.load(ROOT / "data" / "dipole" / "quasar_maps.npz")
+    M = np.load(ROOT / "data" / "dipole" / maps)
     summ = json.loads(str(M["summary"]))
     cmb = SkyCoord(l=264.021 * u.deg, b=48.253 * u.deg, frame="galactic").icrs.cartesian.xyz.value
     pix_sr = HEALPix(nside=NSIDE).pixel_area.to_value(u.sr)

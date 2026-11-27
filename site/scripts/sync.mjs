@@ -165,6 +165,40 @@ for (const f of srcFiles) {
   }
 }
 for (const row of ledgerRows) for (const f of row.figures) { const r = resolve(f); if (r) wanted.add(r); }
+
+// ------------------------------------------------------------------ notes (docs/notes/*.md -> /notes/<slug>/)
+// Each note starts with "# Title", then optional "**Date**:", "**Programme**:", "**Verdict**:" lines and a
+// first paragraph that serves as the summary. Figure links are written for GitHub (../figures/x/y.png) and
+// rewritten to the site's /fig/ path here; every linked figure is published.
+const NOTES_SRC = path.join(ROOT, 'docs', 'notes');
+const NOTES_OUT = path.join(SITE, 'src', 'pages', 'notes');
+const notes = [];
+fs.rmSync(NOTES_OUT, { recursive: true, force: true });
+if (fs.existsSync(NOTES_SRC)) {
+  fs.mkdirSync(NOTES_OUT, { recursive: true });
+  for (const f of fs.readdirSync(NOTES_SRC).filter((x) => x.endsWith('.md') && x !== 'README.md').sort()) {
+    const slug = f.replace(/\.md$/, '');
+    let md = read(path.join(NOTES_SRC, f));
+    const title = (md.match(/^# (.+)$/m) || [, slug])[1].trim();
+    const field = (k) => ((md.match(new RegExp(`^\\*\\*${k}\\*\\*:\\s*(.+)$`, 'm')) || [, ''])[1]).trim();
+    const meta = { slug, title: plain(title), date: field('Date'), programme: plain(field('Programme')), verdict: plain(field('Verdict')) };
+    let body = md.replace(/^# .+\n/m, '').replace(/^\*\*(Date|Programme|Verdict)\*\*:.*\n/gm, '');
+    const summary = (body.trim().split(/\n\s*\n/).find((pgh) => !pgh.startsWith('#') && !pgh.startsWith('!') && !pgh.startsWith('|')) || '').replace(/\n/g, ' ');
+    meta.summary = plain(summary).slice(0, 300);
+    body = body.replace(/\]\((?:\.\.\/)?(?:\.\.\/)?figures\/([^)\s]+\.(?:png|gif|jpe?g))\)/g, (m0, rel) => {
+      const r = resolve(rel);
+      if (!r) { unresolved.push(`docs/notes/${f}: ${rel}`); return m0; }
+      wanted.add(r);
+      return `](/fig/${r})`;
+    });
+    body = body.replace(/\]\(\.\.\/(results|programmes|ledger)/g, `](${REPO}/blob/main/docs/$1`)
+               .replace(/\]\(\.\.\/\.\.\/(scripts|celestrium)\//g, `](${REPO}/blob/main/$1/`);
+    const fmYaml = Object.entries(meta).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
+    fs.writeFileSync(path.join(NOTES_OUT, `${slug}.md`), `---\nlayout: ../../layouts/Note.astro\n${fmYaml}\n---\n${body}`);
+    notes.push(meta);
+  }
+}
+notes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 for (const r of [...wanted]) {           // a GIF ships with its MP4 sibling when one exists
   if (r.endsWith('.gif') && fs.existsSync(path.join(FIGS, r.replace(/\.gif$/, '.mp4')))) wanted.add(r.replace(/\.gif$/, '.mp4'));
 }
@@ -221,8 +255,9 @@ write('programmes.json', programmes);
 write('calendar.json', cal);
 write('changes.json', changes);
 write('figures.json', figures);
+write('notes.json', notes);
 const kb = Object.values(figures).reduce((a, f) => a + f.web_bytes, 0) / 1024;
-console.log(`[sync] ledger ${ledgerRows.length} rows, ${programmes.length} programmes, ${cal.length} calendar events, ` +
+console.log(`[sync] ${notes.length} notes, ledger ${ledgerRows.length} rows, ${programmes.length} programmes, ${cal.length} calendar events, ` +
             `${changes.length} changes, ${Object.keys(figures).length} figures (${kb.toFixed(0)} kB web)`);
 if (unresolved.length) {
   console.error('[sync] figure references with no file in docs/figures:\n  ' + unresolved.join('\n  '));

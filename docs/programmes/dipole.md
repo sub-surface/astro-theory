@@ -31,6 +31,8 @@ What this says:
 
 Caveats: Gaussian rather than lognormal fields; CatWISE borrows the Quaia n(z) shape, with its amplitude rescaled to the data (r ≈ 2.5–2.9); no stellar-contamination model; the |b| variants are nested, not independent. p_amp = 0.0005 is the 1/2001 floor, so for those rows quote the χ² excess.
 
+**Extension (2026-11-28):** redshift and magnitude slices plus a disjoint split of the two catalogues (in both, CatWISE-only, Quaia-only), with Gaia membership selection modelled. The excess sits only in subsets with excess residual large-scale power. The cleanest set, doubly confirmed quasars with r ≈ 1.3, gives about 2× kinematic at 1.5–2.6σ. Write-up: [`docs/notes/quasar-dipole-systematics.md`](../notes/quasar-dipole-systematics.md).
+
 ## Rerun queue
 
 1. ~~**Clustering-aware errors**~~ done for CatWISE (Secrest+21) and Quaia, 2026-11-27 (EXP-2026-07, above). Remaining: NVSS/RACS/LoTSS radio samples. Originally: for every dipole amplitude, lognormal/Gaussian mocks with the real mask and selection function (≥10³), or jackknife over sky patches. Requirement for any significance.

@@ -1,0 +1,23 @@
+---
+// Index of research notes (generated from docs/notes/*.md by scripts/sync.mjs).
+import Base from '../layouts/Base.astro';
+import NOTES from '../generated/notes.json';
+---
+
+<Base title="Notes" description="Research notes from Celestrium: one question each, with data, method, result and verdict.">
+  <p class="small"><a href="/">Celestrium</a></p>
+  <h1>Notes</h1>
+  <p>
+    Each note takes one question to a result or a verdict on public data. Errors are calibrated on mocks or toys,
+    and the limits are stated. Sources are in <code>docs/notes/</code>; every number traces to a script and a
+    results file in the repository.
+  </p>
+  <dl>
+    {NOTES.map((n: any) => (
+      <>
+        <dt><a href={`/notes/${n.slug}/`}><b>{n.title}</b></a> <span class="small">{n.date}{n.programme ? ` · ${n.programme}` : ''}</span></dt>
+        <dd>{n.verdict && <span><b>{n.verdict}</b> </span>}<span class="small">{n.summary}</span></dd>
+      </>
+    ))}
+  </dl>
+</Base>

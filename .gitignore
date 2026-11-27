@@ -42,3 +42,4 @@ site/.astro/
 site/public/fig/
 site/public/calendar.ics
 site/src/generated/
+site/src/pages/notes/

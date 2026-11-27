@@ -113,33 +113,50 @@ def secrest21(ra_p, dec_p, b_p, elat_p):
     return cnt, mask, np.ones(HP.npix), tmpl, x, xe, float(-np.mean(t["alpha_W1"][s])), int(cnt[mask].sum()), None
 
 
-def quaia(gmax, ra_p, dec_p, b_p):
+def quaia(gmax, ra_p, dec_p, b_p, zr=None, gmin=None, sfg=None):
+    """Quaia below gmax, optionally restricted to a redshift range zr=(z0, z1) or a magnitude slice gmin < G < gmax.
+    The selection-function map is the full-sample one (caveat for slices). For a magnitude slice the kinematic
+    count slope is x_slice = (x(gmax) N(gmax) - x(gmin) N(gmin)) / (N(gmax) - N(gmin)) with N cumulative counts."""
     t = fits.open(ARCH / "quaia" / "quaia_G20.5.fits", memmap=True)[1].data
     g = t["phot_g_mean_mag"]
-    s = g < gmax
+    z_all = t["redshift_quaia"]
+    base = g < gmax
+    if zr is not None:
+        base &= (z_all >= zr[0]) & (z_all < zr[1])
+    s = base & (g > gmin) if gmin is not None else base
     ra, dec, gg = t["ra"][s], t["dec"][s], g[s]
     cnt = counts(ra, dec)
-    sf = fits.open(ARCH / "quaia" / f"selfunc_G{gmax:.1f}_nside64.fits")[1].data["T"].ravel()
+    sf = fits.open(ARCH / "quaia" / f"selfunc_G{(sfg or gmax):.1f}_nside64.fits")[1].data["T"].ravel()
     mask = (np.abs(b_p) > 30) & (sf > 0.5)
-    x, xe = slope_x(gg, gmax)
+    x, xe = slope_x(g[base], gmax)
+    if gmin is not None:
+        x1, _ = slope_x(g[base], gmin)
+        n2, n1 = np.sum(g[base] < gmax), np.sum(g[base] < gmin)
+        x = (x * n2 - x1 * n1) / (n2 - n1)
     # alpha from BP-RP (Vega; zero points 3552 / 2554 Jy at 0.511 / 0.777 um, approximate)
     bp, rp = t["phot_bp_mean_mag"][s], t["phot_rp_mean_mag"][s]
     ok = np.isfinite(bp) & np.isfinite(rp)
     fb = 3552 * 10 ** (-0.4 * bp[ok]); fr = 2554 * 10 ** (-0.4 * rp[ok])
     alpha = -np.log(fb / fr) / np.log(0.777 / 0.511)
-    z = t["redshift_quaia"][s]
-    nz, ze = np.histogram(z, bins=np.linspace(0, 4.5, 91))
-    return cnt, mask, sf, {}, x, xe, float(np.median(alpha)), int(cnt[mask].sum()), (ze, nz)
+    nz, ze = np.histogram(z_all[s], bins=np.linspace(0, 4.5, 91))
+    return cnt, mask, sf, {}, float(x), xe, float(np.median(alpha)), int(cnt[mask].sum()), (ze, nz)
+
+
+ZBINS = [(0.0, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 2.5), (2.5, 4.5)]
 
 
 def main():
     ra_p, dec_p, b_p, elat_p = pix_geometry()
     out = {"ra_pix": ra_p, "dec_pix": dec_p}
     summ = {}
-    for name, fn in [("catwise", lambda: catwise(ra_p, dec_p, b_p, elat_p)),
+    samples = ([("catwise", lambda: catwise(ra_p, dec_p, b_p, elat_p)),
                      ("secrest21", lambda: secrest21(ra_p, dec_p, b_p, elat_p)),
                      ("quaia20", lambda: quaia(20.0, ra_p, dec_p, b_p)),
-                     ("quaia205", lambda: quaia(20.5, ra_p, dec_p, b_p))]:
+                     ("quaia205", lambda: quaia(20.5, ra_p, dec_p, b_p))]
+                    + [(f"quaia20_z{k}", (lambda zr: lambda: quaia(20.0, ra_p, dec_p, b_p, zr=zr))(zr)) for k, zr in enumerate(ZBINS)]
+                    + [("quaia20_bright", lambda: quaia(19.5, ra_p, dec_p, b_p, sfg=20.0)),
+                       ("quaia20_faint", lambda: quaia(20.0, ra_p, dec_p, b_p, gmin=19.5))])
+    for name, fn in samples:
         cnt, mask, sf, tmpl, x, xe, alpha, n, nz = fn()
         dkin = (2 + x * (1 + alpha)) * BETA
         out[f"{name}_counts"] = cnt; out[f"{name}_mask"] = mask; out[f"{name}_sel"] = sf

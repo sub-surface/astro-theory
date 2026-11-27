@@ -11,6 +11,7 @@ import PROGRAMMES from '../generated/programmes.json';
 import CALENDAR from '../generated/calendar.json';
 import CHANGES from '../generated/changes.json';
 import FIGS from '../generated/figures.json';
+import NOTES from '../generated/notes.json';
 import { REPO, builtOn } from '../build-info';
 
 const figs = FIGS as Record<string, any>;
@@ -20,7 +21,7 @@ const progOf: Record<string, string> = {};
 for (const p of programmes) for (const e of p.experiments) progOf[e] = p.id;
 // One plain-language line per programme (the generated status is the programme page's own first clause)
 const blurb: Record<string, string> = {
-  P1: 'Is the quasar number-count dipole consistent with our motion against the CMB? Euclid DR1-Foundation landed 12 Nov 2026; on its real footprint, mocks give 1.6σ: clustering alone can mimic the claimed anomaly, so DR1 is a rehearsal. The earlier tension claims did not survive the audit.',
+  P1: 'Is the quasar number-count dipole consistent with our motion against the CMB? Remeasured in 34 subsamples of CatWISE and Quaia with clustering-calibrated mocks: the excess survives at about 2× kinematic in the cleanest quasars, at 1.5–2.6σ; the 4–5σ claims come from contaminated subsets.',
   P2: 'Watching T Coronae Borealis before its next eruption, and searching a century of Harvard plates for recurrent novae nobody saw.',
   P3: 'Classifiers that report honest uncertainty for follow-up decisions. Being rebuilt on real labelled data.',
   P4: 'Inflation after ACT DR6, primordial non-Gaussianity, physics-informed denoising. Ideas, no results yet.',
@@ -80,7 +81,17 @@ const thumb = (f: string) => figs[f]?.thumb || `/fig/${f}`;
     </div>
   </div>
 
-  <p class="nav">[ <a href="#programmes">programmes</a> | <a href="/tcrb/">T CrB</a> | <a href="/v347nor/">V347 Nor 1943</a> | <a href="/sky/">the sky</a> | <a href="#new">what's new</a> | <a href="#dates">dates</a> | <a href="#ledger">ledger</a> | <a href="#follow">follow &amp; cite</a> ]</p>
+  <p class="nav">[ <a href="#findings">findings</a> | <a href="#programmes">programmes</a> | <a href="/tcrb/">T CrB</a> | <a href="/v347nor/">V347 Nor 1943</a> | <a href="/sky/">the sky</a> | <a href="#new">what's new</a> | <a href="#dates">dates</a> | <a href="#ledger">ledger</a> | <a href="#follow">follow &amp; cite</a> ]</p>
+
+  <hr />
+
+  <h2 id="findings">Findings</h2>
+  <p class="small">One question per note, taken to a result on public data. <a href="/notes/">All notes</a>.</p>
+  <ul class="findings">
+    {NOTES.slice(0, 8).map((n: any) => (
+      <li><a href={`/notes/${n.slug}/`}><b>{n.title}</b></a>{n.verdict && <span class="small"> · {n.verdict}</span>} <span class="small">({n.date})</span></li>
+    ))}
+  </ul>
 
   <hr />
 
