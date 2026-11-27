@@ -38,7 +38,7 @@ calibrated "who's next" list across the Galaxy's symbiotic stars, tested backwar
 
 ## Rerun / next queue
 
-1. ~~**UV-recovery test**~~ (pre-registered, 5–30 Nov 2026): **lapsed, untestable**. Swift ended 23 Oct 2026 and the last T CrB pointing was 1 Oct. Orbit-locked obscuration vs state change is still open and needs a non-Swift UV/X proxy decided *before* the next dip.
+1. ~~**UV-recovery test**~~ (pre-registered, 5–30 Nov 2026): **lapsed, untestable**. Swift ended 23 Oct 2026 and the last T CrB pointing was 1 Oct. Orbit-locked obscuration vs state change is still open and needs a non-Swift UV/X proxy decided *before* the next dip. Meanwhile the optical rose 0.43 mag in V from the deeper ellipsoidal minimum (5 Sep) to the quadrature maximum (1 Nov), against 0.34–0.40 predicted by our ephemeris. So it is consistent with pure geometry. The follow-on is pre-registered as calendar `tcrb-ellipsoidal-dec2026`: a fade of 0.26–0.33 mag into the 28 Dec phase-0.5 minimum if nothing else changed.
 2. **Inversion v4**: add a nebular (Balmer) continuum component and an X-ray-luminosity energy budget; re-test whether Ṁ becomes identifiable (fuel-budget question vs Schaefer 2025's 7.4×10⁻⁴ M☉ ejecta).
 3. **Autocorrelation-aware UV/X test** (block bootstrap over visits).
 4. **DASCH plates**: real photometry of the 1930s–40s pre-eruption dip.

@@ -20,10 +20,11 @@ const progOf: Record<string, string> = {};
 for (const p of programmes) for (const e of p.experiments) progOf[e] = p.id;
 // One plain-language line per programme (the generated status is the programme page's own first clause)
 const blurb: Record<string, string> = {
-  P1: 'Is the quasar number-count dipole consistent with our motion against the CMB? Euclid DR1-Foundation arrives 12 Nov 2026 (DR1 slipped from 21 Oct). The earlier tension claims did not survive the audit.',
+  P1: 'Is the quasar number-count dipole consistent with our motion against the CMB? Euclid DR1-Foundation landed 12 Nov 2026; on its real footprint, mocks give 1.6σ: clustering alone can mimic the claimed anomaly, so DR1 is a rehearsal. The earlier tension claims did not survive the audit.',
   P2: 'Watching T Coronae Borealis before its next eruption, and searching a century of Harvard plates for recurrent novae nobody saw.',
   P3: 'Classifiers that report honest uncertainty for follow-up decisions. Being rebuilt on real labelled data.',
   P4: 'Inflation after ACT DR6, primordial non-Gaussianity, physics-informed denoising. Ideas, no results yet.',
+  P5: 'Open collider and dark-sector data: the CMS 2012 dimuon spectrum with a look-elsewhere-calibrated resonance scan, and the 2025–26 dark-matter claims checked against public data.',
 };
 const pages: Record<string, [string, string][]> = { P2: [['/tcrb/', 'T CrB'], ['/v347nor/', 'V347 Nor 1943']] };
 

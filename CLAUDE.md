@@ -14,7 +14,8 @@ calibrated inference machinery, and a set of research programmes run on real dat
 - **P1 Cosmic dipole** ([`dipole.md`](./docs/programmes/dipole.md)): Quaia/CatWISE/NVSS machinery; Euclid DR1-Foundation (12 Nov 2026; full DR1 mid-2027).
 - **P2 Accreting white dwarfs & recurrent novae** ([`novae.md`](./docs/programmes/novae.md)): T CrB status, the symbiotic RN family, "who's next".
 - **P3 Calibrated triage engines** ([`transients.md`](./docs/programmes/transients.md)): evidential classifiers + conformal gating, being rebuilt on real labelled data.
-- **P4 Theory threads** ([`theory.md`](./docs/programmes/theory.md)): idea ledger (inflation after ACT, f_NL, denoising, ...).
+- **P4 Theory threads** ([`theory.md`](./docs/programmes/theory.md)): idea ledger (inflation after ACT, f_NL, denoising, null-cone quantum gravity, ...).
+- **P5 Particles & the dark sector** ([`particles.md`](./docs/programmes/particles.md)): CERN open data (CMS 2012 dimuons first), Fermi 20 GeV halo, LZ230616 watch.
 
 **Where things live**:
 - Experiment ledger (single source of truth, with the 2026-10-14 audit status of every result): [`docs/ledger.md`](./docs/ledger.md).
@@ -35,9 +36,9 @@ celestrium/                 the package
   core/  caps/  study/      kernel (content-addressed artifacts, ledger, capabilities), capability registry, study runner
   archives/                 data access: TAP, HEASARC, MAST, VizieR, X-Match, SDSS, Data Lab, resolvers, cutouts, ADS/arXiv, ALeRCE, feeds
   engines/                  evidential ML (AstroJev family, fused ops, calibration, data streamers)
-  dipole/                   P1 code     novae/  P2 code     transients/  P3 code     explore/  parked synthetic-only modules
+  dipole/                   P1 code     novae/  P2 code     transients/  P3 code     particles/  P5 code     explore/  parked synthetic-only modules
   cli.py hub.py dashboard.py config.py paths.py net.py watchlist.py modal_app.py   surfaces and shared infrastructure
-scripts/<programme>/        runnable experiments: dipole/ novae/ engines/ transients/ explore/ infra/
+scripts/<programme>/        runnable experiments: dipole/ novae/ engines/ transients/ particles/ explore/ infra/
 docs/                       ledger.md, programmes/, results/, figures/, reference/, engineering/, manuscripts/, history/
 tests/                      hermetic test suite (`python -m pytest`; 274 fast tests, slow ones marked `slow`)
 data/ checkpoints/ cache/   local only (git-ignored)

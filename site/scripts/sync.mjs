@@ -216,6 +216,7 @@ for (const rel of [...wanted].sort()) {
 }
 
 write('ledger.json', ledgerRows);
+programmes.sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
 write('programmes.json', programmes);
 write('calendar.json', cal);
 write('changes.json', changes);

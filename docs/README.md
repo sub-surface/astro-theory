@@ -8,6 +8,7 @@
 | ↳ [`novae.md`](./programmes/novae.md) | P2 accreting white dwarfs & recurrent novae (T CrB) | |
 | ↳ [`transients.md`](./programmes/transients.md) | P3 calibrated triage engines on real data | |
 | ↳ [`theory.md`](./programmes/theory.md) | P4 theory threads / idea ledger | |
+| ↳ [`particles.md`](./programmes/particles.md) | P5 particles and the dark sector (CERN open data, Fermi, direct detection) | |
 | [`results/`](./results/) | Machine-readable results JSON written by the scripts | generated |
 | [`figures/`](./figures/) | All figures (`figures/tcrb/` for P2) | generated |
 | [`reference/`](./reference/) | Stable reference: data atlas, imaging guide, literature reviews, local papers (`papers/`, git-ignored) | reference |

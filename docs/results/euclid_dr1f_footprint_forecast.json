@@ -115,5 +115,37 @@
     }
    ]
   }
+ },
+ "measured_density_check": {
+  "date": "2026-11-27",
+  "table": "dr1.mer_catalogue_wide_survey",
+  "cuts": "vis_det=1, spurious_flag=0, det_quality_flag=0, I_E(2FWHM aper) < 24.5, point_like_prob < 0.1",
+  "tiles_sampled": 6,
+  "tiles_with_rows": 5,
+  "density_per_arcmin2": [
+   14.93,
+   19.01,
+   16.47,
+   14.79,
+   14.55
+  ],
+  "density_mean": 15.95,
+  "all_rows_per_tile": [
+   93705,
+   117120,
+   126772,
+   111083,
+   115847
+  ],
+  "forecast_nside64_at_15.8": {
+   "density_arcmin2": 15.8,
+   "n_sources": 156277800.0,
+   "sigma_shot": 0.0003004313830498171,
+   "sigma_leak": 0.003914034209187918,
+   "sigma_total": 0.0039255474531095045,
+   "snr": 1.8596132354017334,
+   "verdict": "DRESS REHEARSAL",
+   "condition_number": 41.99660804223332
+  }
  }
 }

@@ -169,6 +169,24 @@ NCA/black-box surrogate, and on-brand for a wing that prizes defensible, legible
 **third step** after epiplexity (is there structure?) and before any black-box surrogate.
 **Status:** `watch`. Cross-links: T1, T2 (the interpretable alternative to NCA).
 
+## T6 · Horizons as finite systems: the null-cone quantization of gravity (opened 2026-11-27)
+**Question.** If a causal diamond of bounded size has a *finite-dimensional* Hilbert space, what does that imply for the
+things we can measure, such as de Sitter horizon entropy, the cosmological constant as a count of states, and the dipole/large-angle anomalies
+read as horizon-scale physics?
+**Why it's live.** Chandrasekaran, *An algebraic quantization of gravity from the null cone* (arXiv:2611.34924, 25 Nov 2026,
+hep-th/gr-qc, 54 pp; unrefereed; heavy AI-assisted calculation reported in the press). Vacuum GR, first-order form. It solves the constraints
+on intersecting null cones at finite G_N, quantizes the reduced phase space (Gaussian wavefunctions → a type I factor) and builds a
+Lorentzian path integral with absolutely convergent sums. The checks it reports: a finite non-perturbative graviton pair amplitude
+(where the G_N expansion diverges logarithmically), Bekenstein–Hawking entropy for marginally trapped surfaces, Sen's one-loop log
+coefficient for large Schwarzschild black holes, and the semiclassical Einstein equations at one loop.
+**Honest read.** Every check is a consistency test against known results. None is a new observable, and there is no matter yet.
+The new claims are the finite amplitude and the finite-dimensional diamond. Nothing in our data tests them directly. The nearest
+contact is the horizon/complexity reading cluster below (Susskind 2016; the dS time-reversal paper), which this thread now absorbs.
+What we can do is read the paper properly and reproduce one calculation (the log coefficient, or the pair amplitude) with symbolic tools.
+That is a check on the AI-assisted algebra, not on nature. Related precedent: Wieland, *Quantum geometry of the null cone*
+(PRD 112, 044042, 2025); Ciambelli & Klinger, arXiv:2607.07785 (operator-algebraic quantization on null hypersurfaces).
+**Status:** `watch`. Cross-links: unfiled cluster 2 (horizons, complexity); P5 dark-sector threads (none yet).
+
 ---
 
 ## Backlog (unstarted threads to flesh out later)
@@ -192,5 +210,5 @@ the SPDE/ergodicity toolkit under stochastic inflation's Fokker–Planck):
 - Betzios & Papadoulaki, *Wilson Loops and Wormholes* (arXiv:2311.09289)
 - *Is Time Reversal in de Sitter Space a Spontaneously Broken Gauge Symmetry?* (arXiv:2603.12434, 2026)
 
-Next touch: either fold cluster 1 into T2's stochastic-dynamics story or open a T6;
+Cluster 2 now lives in T6 (2026-11-27). Next touch: fold cluster 1 into T2's stochastic-dynamics story;
 say why cluster 2 is here (idle curiosity is a fine answer — then park it explicitly).

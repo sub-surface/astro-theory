@@ -1,0 +1,42 @@
+{
+ "date": "2026-11-27",
+ "script": "scripts/dipole/modal_dr1f_mocks.py",
+ "nside": 64,
+ "n_mocks": 2000,
+ "density_per_arcmin2": 15.95,
+ "mask_pixels": 2871,
+ "cl_model": "CCL Planck18 (Eisenstein-Hu transfer + halofit), Smail n(z) z_med 0.9, b(z)=0.84/D(z), Gaussian field, l<=191",
+ "cl_l2": 4.740796064871205e-07,
+ "cl_l10": 1.3224227985660195e-06,
+ "cl_l50": 1.3862175158181352e-06,
+ "sigma_per_component": [
+  0.005422888779243574,
+  0.004770931308251844,
+  0.003298742869253631
+ ],
+ "sigma_D": 0.004584437907295913,
+ "null_amplitude_percentiles_50_95_99": [
+  0.006452326717392282,
+  0.014122247016053604,
+  0.017675531905203296
+ ],
+ "snr_anom_vs_kin": 1.5923435211942558,
+ "injection": {
+  "d_inj": 0.012,
+  "dir_icrs_xyz": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "mean_recovered": [
+   0.0002596457766220594,
+   4.383377781757671e-05,
+   0.012068056612439372
+  ],
+  "n": 500,
+  "bias_z": 6.805661243936695e-05,
+  "bias_z_err": 0.00015822624175450614
+ },
+ "verdict": "DRESS REHEARSAL",
+ "caveats": "Gaussian (not lognormal) field; no stellar contamination, depth or extinction systematics: real errors are larger."
+}
