@@ -1,0 +1,129 @@
+---
+// The sky viewer, layer 1: the sky from Earth, above the atmosphere, drawn only from measurements.
+// Data: public/viewer/ (scripts/infra/export_viewer.py). Renderer: src/viewer/. The provenance table below is read
+// from the same manifest the viewer loads, so the page and the pixels cannot disagree.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+
+let man: any = null;
+try { man = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'viewer', 'manifest.json'), 'utf-8')); } catch {}
+const nStars = man ? man.stars.files.reduce((a: number, f: any) => a + f.n, 0) : 0;
+const rel = man ? man.stars.release.replace('gaiadr', 'Gaia DR') : '';
+const fmt = (n: number) => n.toLocaleString('en-GB');
+---
+
+<Base title="Sky" description="The sky from Earth, drawn only from measurements: Gaia stars with colours from their own spectra, and the Milky Way from Gaia's summed starlight." wide>
+  <h1>The sky, measured</h1>
+  <p>Every star here is a catalogue entry, placed where it is today and coloured by its own measured spectrum.
+    The faint glow is the summed light of the 1.8 billion fainter stars Gaia catalogued. Nothing is painted in.
+    Drag to look around, scroll or pinch to zoom, and click a star to see its numbers.</p>
+
+  <div class="sv" tabindex="0" aria-label="Interactive sky viewer">
+    <canvas></canvas>
+    <div class="sv-labels" aria-hidden="true"></div>
+    <div class="sv-status" role="status"></div>
+    <div class="sv-readout mono" aria-live="off"></div>
+    <div class="sv-info" hidden></div>
+    <form class="sv-ctl" onsubmit="return false">
+      <label class="sv-go">Go to <input name="goto" list="sv-targets" placeholder="T CrB, Vega, Galactic centre…" autocomplete="off" /></label>
+      <datalist id="sv-targets" class="sv-targets"></datalist>
+      <fieldset><legend>Rendering</legend>
+        <label title="Linear light, as a camera records it"><input type="radio" name="mode" value="camera" /> camera</label>
+        <label title="Night vision: rods below about 0.01 cd/m², glare around bright stars"><input type="radio" name="mode" value="eye" /> eye</label>
+        <label class="sv-expo" title="Luminance mapped to display white (log10 cd/m²)">exposure <input type="range" name="expo" min="-6" max="1" step="0.05" /></label>
+      </fieldset>
+      <fieldset><legend>Grid</legend>
+        <label><input type="radio" name="frame" value="gal" /> galactic</label>
+        <label><input type="radio" name="frame" value="equ" /> equatorial</label>
+        <label><input type="checkbox" name="grid" /> lines</label>
+      </fieldset>
+      <fieldset><legend>Layers</legend>
+        <label><input type="checkbox" name="glow" /> Milky Way</label>
+        <label><input type="checkbox" name="objs" /> our objects</label>
+        <label><input type="checkbox" name="labels" /> names</label>
+      </fieldset>
+      <label>date <input type="date" name="date" /></label>
+      <button type="button" class="sv-full" title="Full screen">⛶</button>
+    </form>
+  </div>
+
+  <h2 id="what">What you are looking at</h2>
+  {man ? (
+    <div class="wrap"><table class="stack">
+      <tr><th>layer</th><th>status</th><th>source</th><th>notes</th></tr>
+      <tr><td>Stars</td><td class="ok">measured</td><td>{man.stars.source}</td>
+        <td>{fmt(nStars)} stars to G = {man.stars.g_limit}; positions moved from epoch {man.stars.epoch} to the chosen date by proper motion,
+          with annual parallax and aberration applied. {fmt(man.stars.n_hipparcos_only)} of the brightest come from Hipparcos (no Gaia counterpart);
+          their V and B−V were put on Gaia's scale with a fit to {fmt(man.stars.hipparcos_fit.n)} stars in both catalogues (scatter {man.stars.hipparcos_fit.sigma_G} mag in G).</td></tr>
+      <tr><td>Star colour and brightness</td><td class="ok">measured</td><td>{man.colour.source}</td>
+        <td>{fmt(man.colour.n_spectra)} Gaia spectra give each colour's light at the top of the atmosphere in lux and its chromaticity
+          (scatter about the fit: x {man.colour.scatter.x}, y {man.colour.scatter.y}, brightness {man.colour.scatter.a} dex). Calibrated for BP−RP
+          {man.colour.calibrated_range[0]} to {man.colour.calibrated_range[1]}. White on screen is the Sun's colour (BP−RP {man.colour.white_bp_rp}).</td></tr>
+      {man.glow && <tr><td>Milky Way</td><td class="ok">measured</td><td>{man.glow.source}</td>
+        <td>{fmt(man.glow.sources)} sources. Missing: {man.glow.missing}.</td></tr>}
+      <tr><td>Names</td><td class="plan">label</td><td>IAU Working Group on Star Names</td><td>Matched by Hipparcos number.</td></tr>
+      <tr><td>Grids, our objects, dipole directions</td><td class="plan">label</td><td><a href="/">programme pages</a></td><td>Positions from the papers and pages they link to.</td></tr>
+      <tr><td>Eye mode</td><td class="syn">perception model</td><td>CIE photopic and scotopic curves; Stiles–Holladay glare</td>
+        <td>Rods take over below about 0.01 cd/m², so faint light loses its colour, and bright stars get the veiling glare of the eye's optics. A model of seeing, not of the sky.</td></tr>
+    </table></div>
+  ) : <p class="notice">The viewer data have not been exported yet (<code>python scripts/infra/export_viewer.py</code>).</p>}
+  <p class="small">Exported {man?.generated} by <code>scripts/infra/export_viewer.py</code> from {rel}.
+    Rerunning it after a new Gaia release upgrades every layer. The view is the sky above the atmosphere: no airglow, extinction or twinkle.
+    Planets, the Sun and the Moon are not drawn yet.</p>
+</Base>
+
+<style is:global>
+  html { overflow-x: clip; }   /* the full-bleed viewer is 100vw, which includes the scrollbar */
+</style>
+
+<style>
+  .sv { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: min(78svh, 860px); min-height: 420px;
+    background: #000; color: #d8dbe2; overflow: hidden; touch-action: none; outline: none;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; }
+  .sv:fullscreen { height: 100vh; margin: 0; }
+  .sv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  .sv canvas:active { cursor: grabbing; }
+  .sv-labels { position: absolute; inset: 0; pointer-events: none; }
+  .sv :global(.sv-mark) { position: absolute; left: 0; top: 0; white-space: nowrap; color: rgba(214, 222, 240, 0.72);
+    text-shadow: 0 0 3px #000; font-size: 11.5px; padding-left: 7px; margin-top: -0.7em; }
+  .sv :global(.sv-mark.star) { color: rgba(190, 200, 220, 0.55); }
+  .sv :global(.sv-mark.obj) { pointer-events: auto; color: #ffd27a; text-decoration: none; }
+  .sv :global(.sv-mark.obj:hover) { text-decoration: underline; }
+  .sv :global(.sv-mark i) { position: absolute; left: -7px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border: 1px solid currentColor; border-radius: 50%; }
+  .sv :global(.sv-mark.dirn) { color: #9fd3ff; }
+  .sv :global(.sv-mark.dirn i) { border-radius: 0; transform: rotate(45deg); }
+  .sv-status { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: #aab; }
+  .sv-readout { position: absolute; left: 12px; top: 10px; color: rgba(200, 210, 230, 0.75); font-size: 12px; pointer-events: none; }
+  .sv-info { position: absolute; right: 12px; top: 10px; max-width: min(330px, calc(100% - 24px)); background: rgba(12, 14, 20, 0.86);
+    border: 1px solid #2c3140; padding: 8px 10px; line-height: 1.4; }
+  .sv-info :global(table) { font-size: 12px; margin: 4px 0; }
+  .sv-info :global(td) { border: 0; padding: 1px 8px 1px 0; }
+  .sv-info :global(a) { color: #8cb4ff; }
+  .sv-info :global(.small) { color: #99a; font-size: 11.5px; }
+  .sv-ctl { position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+    pointer-events: none; }
+  .sv-ctl > * { pointer-events: auto; }
+  .sv-ctl fieldset { border: 0; margin: 0; padding: 4px 8px; background: rgba(12, 14, 20, 0.7); display: flex; gap: 10px; align-items: center; }
+  .sv-ctl legend { float: left; color: #889; margin-right: 4px; padding: 0; }
+  .sv-ctl label { display: inline-flex; align-items: center; gap: 4px; }
+  .sv-ctl > label { background: rgba(12, 14, 20, 0.7); padding: 4px 8px; }
+  .sv-ctl input[type="range"] { width: 110px; }
+  .sv-ctl input[type="date"], .sv-go input { background: #10131a; color: #d8dbe2; border: 1px solid #333a4a; font: inherit; padding: 2px 4px; color-scheme: dark; }
+  .sv-go input { width: 15em; }
+  .sv-full { background: rgba(12, 14, 20, 0.7); color: #d8dbe2; border: 1px solid #333a4a; font-size: 15px; padding: 2px 8px; cursor: pointer; margin-left: auto; }
+  @media (max-width: 640px) {
+    .sv { height: 82svh; font-size: 12px; }
+    .sv-ctl { gap: 4px 6px; left: 6px; right: 6px; bottom: 6px; }
+    .sv-ctl fieldset { padding: 3px 6px; gap: 6px; }
+    .sv-go input { width: 11em; }
+    .sv-info { top: auto; bottom: 120px; }
+  }
+</style>
+
+<script>
+  import { startSky } from '../viewer/sky';
+  import SKY from '../data/sky.json';
+  const root = document.querySelector('.sv') as HTMLElement;
+  startSky(root, SKY.objects, SKY.directions);
+</script>

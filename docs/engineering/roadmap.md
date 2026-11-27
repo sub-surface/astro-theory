@@ -429,6 +429,38 @@ Celestrium's public face and interactive research portal live at **[`astro.subsu
    - Bespoke 1200×675 OpenGraph social cards for the platform and individual paper routes.
    - Contextual astronomical vector SVG favicon (`favicon.svg`) and multi-size icon suite (`apple-touch-icon.png`, `favicon.ico`, `favicon.png`).
 
+## Phase 9 — The sky viewer (`/sky/`), opened 2026-10-28
+
+A viewer of catalogued objects that is as physically right as we can make it and says, for every layer, whether it is
+**measured**, a **label**, or a **perception model**. Nothing procedural is drawn as if it were data. The data
+provenance lives in one place, `site/public/viewer/manifest.json` (written by `scripts/infra/export_viewer.py`); the page's
+"what you are looking at" table and the viewer both read it.
+
+**Layer 1 (built): the sky from Earth, above the atmosphere.**
+- Stars: Gaia DR3 to G < 9 (177k), plus the Hipparcos stars Gaia lacks (the brightest), put on Gaia's G and BP−RP
+  with a fit on the stars both have. Positions moved to the display date by proper motion; annual parallax and
+  aberration in the vertex shader (Earth state from the Almanac's low-precision solar formulae).
+- Colour and brightness: Gaia XP sampled spectra × CIE 1931 2° CMFs (and CIE 1951 scotopic) → illuminance in lux,
+  chromaticity and rod/cone ratio as functions of BP−RP. No blackbodies. Display white = the Sun's colour on the
+  same calibration (Bradford to D65).
+- Milky Way: summed G/BP/RP flux of all Gaia sources fainter than the star layer, per HEALPix order 8, as luminance
+  (cd m⁻²). Resolved starlight only (no nebulae, unresolved galaxies, zodiacal light, airglow).
+- Renderer: raw WebGL2 (`site/src/viewer/`), no dependencies. HDR buffer holds XYZ + scotopic luminance in units of
+  display white; stereographic projection; Gaussian PSF per star (pixel-convolved); "camera" = linear light with a
+  luminance tone curve; "eye" = mesopic rod/cone blend plus Stiles–Holladay glare.
+- Known gaps: G 9–13 stars (next tier, tiled by HEALPix), planets/Sun/Moon, variable-star brightness (Betelgeuse at
+  V ≈ 1.0 is drawn at its catalogue mean).
+
+**Growing with the data.** `export_viewer.py --release auto` picks the newest `gaiadrN` on the archive, so Gaia DR4
+(2 Dec 2026, calendar entry `gaia-dr4`) upgrades stars, colours and glow in one rerun. Each new layer joins with the
+same contract: an export script, a manifest entry with source + tag, and a calendar entry for its next release.
+
+**Next layers, in order:** (2) deeper star tiles + the local volume in 3D with Bailer-Jones distance posteriors drawn
+as line-of-sight smears, and the Edenhofer+ 2024 3D dust map rendered as a volume; (3) our objects as places (T CrB
+at its ephemeris with the real light curve, Hen 2-147); (4) the Solar System from JPL elements (2026 ED138); (5)
+Quaia in 3D and the observer-velocity slider (aberration + Doppler boosting = the Ellis–Baldwin dipole made visible);
+(6) epoch slider; (7) live transients (ALeRCE/TNS/ATel).
+
 ## Fun polish backlog
 
 These are intentionally non-core, low-risk cockpit treats to add between heavier
