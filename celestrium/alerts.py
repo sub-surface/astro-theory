@@ -60,6 +60,7 @@ class Item:
     summary: str = ""
     score: int = 0
     hits: Dict[str, List[str]] = field(default_factory=dict)
+    base: int = 0          # source-specific prior score (GCN: notice type, target positional match)
 
     @property
     def uid(self) -> str:
@@ -68,8 +69,8 @@ class Item:
 
 def score(item: Item, programmes: Optional[List[str]] = None) -> Item:
     text = f"{item.title} {item.summary}"
-    hits: Dict[str, List[str]] = {}
-    s = 0
+    hits: Dict[str, List[str]] = dict(item.hits)
+    s = item.base
     for prog, pats in _COMPILED.items():
         for rx, w in pats:
             m = rx.search(text)
@@ -142,6 +143,9 @@ def parse_json(obj, source: str, spec: Dict) -> List[Item]:
 
 
 def fetch(src: Dict, timeout: float = 30.0) -> List[Item]:
+    if src.get("protocol") == "gcn-kafka":
+        from . import gcn
+        return gcn.fetch(src)
     import requests
     r = requests.get(src["url"], timeout=timeout, headers={"User-Agent": UA})
     r.raise_for_status()
@@ -157,6 +161,9 @@ def load_registry(path: Path = REGISTRY) -> List[Dict]:
 
 
 def pollable(src: Dict) -> bool:
+    if src.get("protocol") == "gcn-kafka":
+        from . import gcn
+        return gcn.available()
     return src.get("auth", "none") == "none" and src.get("protocol") in ("rss", "atom", "json") and src.get("url")
 
 
@@ -197,7 +204,7 @@ def run(all_sources: bool = False, now: Optional[float] = None, registry: Option
         r = json.loads(line)
         if r.get("day") == day:
             today.append(Item(r["source"], r["title"], r["link"], r.get("published", ""), r.get("summary", ""),
-                              r["score"], r.get("hits", {})))
+                              r["score"], r.get("hits", {}), r.get("base", 0)))
     today.sort(key=lambda i: -i.score)
     digest = render_digest(today, status, day)
     (state_dir / f"digest-{day}.md").write_text(digest, encoding="utf-8")

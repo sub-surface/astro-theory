@@ -3,6 +3,18 @@
  "note": "`sources` are polled by celestrium/alerts.py (auth none, rss/atom/json). `catalogue` is the full 88-entry landscape survey (endpoints verified 2026-11-27; auth needs listed) for reference and for future pollers (GCN Kafka, TNS, GraceDB, brokers).",
  "sources": [
   {
+   "id": "gcn",
+   "name": "NASA GCN Kafka (LVK, IceCube, Einstein Probe, Super-K, SNEWS, Fermi GBM, Circulars, ...)",
+   "protocol": "gcn-kafka",
+   "auth": "env:GCN_CLIENT_ID,GCN_CLIENT_SECRET",
+   "cadence_h": 0,
+   "programmes": [
+    "P2",
+    "P3",
+    "P5"
+   ]
+  },
+  {
    "id": "atel",
    "name": "Astronomer's Telegram",
    "protocol": "rss",
