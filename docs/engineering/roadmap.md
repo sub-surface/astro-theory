@@ -455,6 +455,33 @@ provenance lives in one place, `site/public/viewer/manifest.json` (written by `s
 (2 Dec 2026, calendar entry `gaia-dr4`) upgrades stars, colours and glow in one rerun. Each new layer joins with the
 same contract: an export script, a manifest entry with source + tag, and a calendar entry for its next release.
 
+**Layer 2 (built 2026-11-30): the explorer, `/explore/`.** The neighbourhood in 3D, with the same contract.
+- Stars:
+  - the full Gaia Catalogue of Nearby Stars (331,002 within 100 pc, at distance-posterior medians);
+  - the Hipparcos-only bright stars;
+  - the /sky/ layer beyond 100 pc where parallax/error > 5 (155,893 stars).
+- Systems: 4,837 planetary systems (6,445 planets) from the NASA Exoplanet Archive composite table. 1,228 of them
+  sit on a star drawn here.
+- Programme objects are placed only when parallax/error ≥ 5. T CrB and RS Oph qualify; the other four are listed as
+  "not placed" with their parallaxes.
+- Light: the /sky/ XP calibration with the inverse-square law from the camera. "Map mode" (a dot for every star)
+  and "distance errors" (16–84 % smears along the line of sight) are explicit toggles.
+- Orbits:
+  - measured inclination → solid;
+  - unmeasured → gold, face-on as seen from the Sun;
+  - the node is never measured, and the panel says so;
+  - planet positions come from transit ephemerides where they exist, otherwise an arbitrary phase, also stated.
+- The habitable zone (Kopparapu+ 2013) is dashed and tagged as a model.
+- Precision: int16 positions with the camera subtracted in step units (exact), and systems drawn in double precision
+  on the CPU. Approaching a star 1 kpc away to within an au does not jitter.
+- Export: `scripts/infra/export_explorer.py` writes `site/public/explorer/` (11 MB). Rerun after Gaia DR4.
+- Next in this layer:
+  - dust correction for far stars (Edenhofer+ 2024);
+  - binary companions from GCNS table 3;
+  - space motions (GCNS UVW) with an epoch slider;
+  - an eye mode;
+  - the Solar System's own planets.
+
 **Next layers, in order:** (2) deeper star tiles + the local volume in 3D with Bailer-Jones distance posteriors drawn
 as line-of-sight smears, and the Edenhofer+ 2024 3D dust map rendered as a volume; (3) our objects as places (T CrB
 at its ephemeris with the real light curve, Hen 2-147); (4) the Solar System from JPL elements (2026 ED138); (5)

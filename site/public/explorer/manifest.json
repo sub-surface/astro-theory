@@ -1,0 +1,1531 @@
+{
+ "generated": "2026-11-30",
+ "script": "scripts/infra/export_explorer.py",
+ "frame": "Galactic Cartesian, pc: x toward the Galactic centre, y toward l = 90 deg, z toward the north Galactic pole; Sun at the origin",
+ "near": {
+  "file": "near.bin",
+  "ids": "near_ids.bin",
+  "n": 331002,
+  "scale_pc": 0.005
+ },
+ "far": {
+  "file": "far.bin",
+  "ids": "far_ids.bin",
+  "n": 155893,
+  "scale_pc": 0.1
+ },
+ "flags": {
+  "wd": 1,
+  "hipparcos": 2,
+  "host": 4,
+  "named": 8,
+  "no_colour": 16
+ },
+ "names": [
+  {
+   "name": "Schedar",
+   "layer": "near",
+   "i": 9116
+  },
+  {
+   "name": "Cocibolca",
+   "layer": "near",
+   "i": 9951
+  },
+  {
+   "name": "Castula",
+   "layer": "near",
+   "i": 12796
+  },
+  {
+   "name": "Nenque",
+   "layer": "near",
+   "i": 14545
+  },
+  {
+   "name": "Wurren",
+   "layer": "near",
+   "i": 15374
+  },
+  {
+   "name": "Emiw",
+   "layer": "near",
+   "i": 15928
+  },
+  {
+   "name": "Revati",
+   "layer": "near",
+   "i": 16610
+  },
+  {
+   "name": "Adhil",
+   "layer": "near",
+   "i": 18512
+  },
+  {
+   "name": "Belenos",
+   "layer": "near",
+   "i": 19189
+  },
+  {
+   "name": "Ruchbah",
+   "layer": "near",
+   "i": 19319
+  },
+  {
+   "name": "Alpherg",
+   "layer": "near",
+   "i": 20585
+  },
+  {
+   "name": "Titawin",
+   "layer": "near",
+   "i": 21777
+  },
+  {
+   "name": "Nembus",
+   "layer": "near",
+   "i": 22050
+  },
+  {
+   "name": "Mesarthim",
+   "layer": "near",
+   "i": 25503
+  },
+  {
+   "name": "Buna",
+   "layer": "near",
+   "i": 35082
+  },
+  {
+   "name": "Lilii Borea",
+   "layer": "near",
+   "i": 37409
+  },
+  {
+   "name": "Nushagak",
+   "layer": "near",
+   "i": 37784
+  },
+  {
+   "name": "Azha",
+   "layer": "near",
+   "i": 39239
+  },
+  {
+   "name": "Acamar",
+   "layer": "near",
+   "i": 39655
+  },
+  {
+   "name": "Zibal",
+   "layer": "near",
+   "i": 43426
+  },
+  {
+   "name": "Tupi",
+   "layer": "near",
+   "i": 48877
+  },
+  {
+   "name": "Rana",
+   "layer": "near",
+   "i": 49714
+  },
+  {
+   "name": "Beid",
+   "layer": "near",
+   "i": 56260
+  },
+  {
+   "name": "Prima Hyadum",
+   "layer": "near",
+   "i": 58179
+  },
+  {
+   "name": "Ain",
+   "layer": "near",
+   "i": 60340
+  },
+  {
+   "name": "Theemin",
+   "layer": "near",
+   "i": 62003
+  },
+  {
+   "name": "Tabit",
+   "layer": "near",
+   "i": 65355
+  },
+  {
+   "name": "Haedus",
+   "layer": "near",
+   "i": 69268
+  },
+  {
+   "name": "Bubup",
+   "layer": "near",
+   "i": 76268
+  },
+  {
+   "name": "Phact",
+   "layer": "near",
+   "i": 76903
+  },
+  {
+   "name": "Wazn",
+   "layer": "near",
+   "i": 79536
+  },
+  {
+   "name": "Amadioha",
+   "layer": "near",
+   "i": 84785
+  },
+  {
+   "name": "Furud",
+   "layer": "near",
+   "i": 86303
+  },
+  {
+   "name": "Lucilinburhuc",
+   "layer": "near",
+   "i": 88287
+  },
+  {
+   "name": "Lusitania",
+   "layer": "near",
+   "i": 88392
+  },
+  {
+   "name": "Nosaxa",
+   "layer": "near",
+   "i": 90849
+  },
+  {
+   "name": "Alzirr",
+   "layer": "near",
+   "i": 92064
+  },
+  {
+   "name": "Nervia",
+   "layer": "near",
+   "i": 93476
+  },
+  {
+   "name": "Citala",
+   "layer": "near",
+   "i": 95424
+  },
+  {
+   "name": "Jishui",
+   "layer": "near",
+   "i": 104036
+  },
+  {
+   "name": "Ceibo",
+   "layer": "near",
+   "i": 104082
+  },
+  {
+   "name": "Tapecue",
+   "layer": "near",
+   "i": 106047
+  },
+  {
+   "name": "Tureis",
+   "layer": "near",
+   "i": 110455
+  },
+  {
+   "name": "Tarf",
+   "layer": "near",
+   "i": 112551
+  },
+  {
+   "name": "Nasti",
+   "layer": "near",
+   "i": 112937
+  },
+  {
+   "name": "Muscida",
+   "layer": "near",
+   "i": 115600
+  },
+  {
+   "name": "Gakyid",
+   "layer": "near",
+   "i": 117562
+  },
+  {
+   "name": "Asellus Borealis",
+   "layer": "near",
+   "i": 118496
+  },
+  {
+   "name": "Asellus Australis",
+   "layer": "near",
+   "i": 118821
+  },
+  {
+   "name": "Copernicus",
+   "layer": "near",
+   "i": 120582
+  },
+  {
+   "name": "Stribor",
+   "layer": "near",
+   "i": 120871
+  },
+  {
+   "name": "Talitha",
+   "layer": "near",
+   "i": 122034
+  },
+  {
+   "name": "Intercrus",
+   "layer": "near",
+   "i": 128552
+  },
+  {
+   "name": "Kalausi",
+   "layer": "near",
+   "i": 130388
+  },
+  {
+   "name": "Ukdah",
+   "layer": "near",
+   "i": 130917
+  },
+  {
+   "name": "Subra",
+   "layer": "near",
+   "i": 131185
+  },
+  {
+   "name": "Natasha",
+   "layer": "near",
+   "i": 133180
+  },
+  {
+   "name": "Rasalas",
+   "layer": "near",
+   "i": 133797
+  },
+  {
+   "name": "Macondo",
+   "layer": "near",
+   "i": 144991
+  },
+  {
+   "name": "Chalawan",
+   "layer": "near",
+   "i": 148318
+  },
+  {
+   "name": "Alkes",
+   "layer": "near",
+   "i": 148376
+  },
+  {
+   "name": "Chertan",
+   "layer": "near",
+   "i": 151622
+  },
+  {
+   "name": "Shama",
+   "layer": "near",
+   "i": 153830
+  },
+  {
+   "name": "Sagarmatha",
+   "layer": "near",
+   "i": 156460
+  },
+  {
+   "name": "Uklun",
+   "layer": "near",
+   "i": 158528
+  },
+  {
+   "name": "Flegetonte",
+   "layer": "near",
+   "i": 158706
+  },
+  {
+   "name": "Taiyangshou",
+   "layer": "near",
+   "i": 158786
+  },
+  {
+   "name": "Zavijava",
+   "layer": "near",
+   "i": 159872
+  },
+  {
+   "name": "Tonatiuh",
+   "layer": "near",
+   "i": 163103
+  },
+  {
+   "name": "Megrez",
+   "layer": "near",
+   "i": 165456
+  },
+  {
+   "name": "Ginan",
+   "layer": "near",
+   "i": 166810
+  },
+  {
+   "name": "Tupa",
+   "layer": "near",
+   "i": 167854
+  },
+  {
+   "name": "Algorab",
+   "layer": "near",
+   "i": 168786
+  },
+  {
+   "name": "Funi",
+   "layer": "near",
+   "i": 169277
+  },
+  {
+   "name": "Chara",
+   "layer": "near",
+   "i": 169673
+  },
+  {
+   "name": "Kraz",
+   "layer": "near",
+   "i": 169829
+  },
+  {
+   "name": "Taiyi",
+   "layer": "near",
+   "i": 174492
+  },
+  {
+   "name": "Minelauva",
+   "layer": "near",
+   "i": 174518
+  },
+  {
+   "name": "Cor Caroli",
+   "layer": "near",
+   "i": 174620
+  },
+  {
+   "name": "Vindemiatrix",
+   "layer": "near",
+   "i": 176012
+  },
+  {
+   "name": "Mizar",
+   "layer": "near",
+   "i": 181049
+  },
+  {
+   "name": "Dofida",
+   "layer": "near",
+   "i": 182967
+  },
+  {
+   "name": "Liesma",
+   "layer": "near",
+   "i": 183323
+  },
+  {
+   "name": "Kang",
+   "layer": "near",
+   "i": 192298
+  },
+  {
+   "name": "Xuange",
+   "layer": "near",
+   "i": 193107
+  },
+  {
+   "name": "Elgafar",
+   "layer": "near",
+   "i": 195809
+  },
+  {
+   "name": "Izar",
+   "layer": "near",
+   "i": 199637
+  },
+  {
+   "name": "Monch",
+   "layer": "near",
+   "i": 200237
+  },
+  {
+   "name": "Merga",
+   "layer": "near",
+   "i": 200607
+  },
+  {
+   "name": "Brachium",
+   "layer": "near",
+   "i": 204050
+  },
+  {
+   "name": "Edasich",
+   "layer": "near",
+   "i": 208900
+  },
+  {
+   "name": "Alphecca",
+   "layer": "near",
+   "i": 211193
+  },
+  {
+   "name": "Zubenelhakrabi",
+   "layer": "near",
+   "i": 211377
+  },
+  {
+   "name": "Karaka",
+   "layer": "near",
+   "i": 211406
+  },
+  {
+   "name": "Unukalhai",
+   "layer": "near",
+   "i": 213452
+  },
+  {
+   "name": "Yed Prior",
+   "layer": "near",
+   "i": 220539
+  },
+  {
+   "name": "Yed Posterior",
+   "layer": "near",
+   "i": 221513
+  },
+  {
+   "name": "Athebyne",
+   "layer": "near",
+   "i": 222814
+  },
+  {
+   "name": "Timir",
+   "layer": "near",
+   "i": 223942
+  },
+  {
+   "name": "Kornephoros",
+   "layer": "near",
+   "i": 224302
+  },
+  {
+   "name": "Ogma",
+   "layer": "near",
+   "i": 224375
+  },
+  {
+   "name": "Rosaliadecastro",
+   "layer": "near",
+   "i": 224943
+  },
+  {
+   "name": "Rapeto",
+   "layer": "near",
+   "i": 232355
+  },
+  {
+   "name": "Sarin",
+   "layer": "near",
+   "i": 234895
+  },
+  {
+   "name": "Guniibuu",
+   "layer": "near",
+   "i": 234968
+  },
+  {
+   "name": "Inquill",
+   "layer": "near",
+   "i": 236100
+  },
+  {
+   "name": "Yildun",
+   "layer": "near",
+   "i": 239122
+  },
+  {
+   "name": "Cebalrai",
+   "layer": "near",
+   "i": 241948
+  },
+  {
+   "name": "Cervantes",
+   "layer": "near",
+   "i": 242119
+  },
+  {
+   "name": "Grumium",
+   "layer": "near",
+   "i": 244458
+  },
+  {
+   "name": "Alasia",
+   "layer": "near",
+   "i": 251184
+  },
+  {
+   "name": "Fafnir",
+   "layer": "near",
+   "i": 252167
+  },
+  {
+   "name": "Kaus Borealis",
+   "layer": "near",
+   "i": 252640
+  },
+  {
+   "name": "Alya",
+   "layer": "near",
+   "i": 259220
+  },
+  {
+   "name": "Okab",
+   "layer": "near",
+   "i": 261475
+  },
+  {
+   "name": "Meridiana",
+   "layer": "near",
+   "i": 262448
+  },
+  {
+   "name": "Altais",
+   "layer": "near",
+   "i": 263198
+  },
+  {
+   "name": "Gumala",
+   "layer": "near",
+   "i": 263889
+  },
+  {
+   "name": "Sika",
+   "layer": "near",
+   "i": 265695
+  },
+  {
+   "name": "Arkab Posterior",
+   "layer": "near",
+   "i": 265771
+  },
+  {
+   "name": "Rukbat",
+   "layer": "near",
+   "i": 265931
+  },
+  {
+   "name": "Anser",
+   "layer": "near",
+   "i": 267111
+  },
+  {
+   "name": "Alsafi",
+   "layer": "near",
+   "i": 268035
+  },
+  {
+   "name": "Fawaris",
+   "layer": "near",
+   "i": 271173
+  },
+  {
+   "name": "Libertas",
+   "layer": "near",
+   "i": 273429
+  },
+  {
+   "name": "Alshain",
+   "layer": "near",
+   "i": 273544
+  },
+  {
+   "name": "Phoenicia",
+   "layer": "near",
+   "i": 278318
+  },
+  {
+   "name": "Chechia",
+   "layer": "near",
+   "i": 278840
+  },
+  {
+   "name": "Algedi",
+   "layer": "near",
+   "i": 279318
+  },
+  {
+   "name": "Alshat",
+   "layer": "near",
+   "i": 279950
+  },
+  {
+   "name": "Albali",
+   "layer": "near",
+   "i": 286470
+  },
+  {
+   "name": "Musica",
+   "layer": "near",
+   "i": 289053
+  },
+  {
+   "name": "Polaris Australis",
+   "layer": "near",
+   "i": 291494
+  },
+  {
+   "name": "Bunda",
+   "layer": "near",
+   "i": 298290
+  },
+  {
+   "name": "Samaya",
+   "layer": "near",
+   "i": 298392
+  },
+  {
+   "name": "Deneb Algedi",
+   "layer": "near",
+   "i": 300450
+  },
+  {
+   "name": "Itonda",
+   "layer": "near",
+   "i": 302864
+  },
+  {
+   "name": "Kurhah",
+   "layer": "near",
+   "i": 304401
+  },
+  {
+   "name": "Ancha",
+   "layer": "near",
+   "i": 307496
+  },
+  {
+   "name": "Situla",
+   "layer": "near",
+   "i": 312278
+  },
+  {
+   "name": "Sadalbari",
+   "layer": "near",
+   "i": 315177
+  },
+  {
+   "name": "Helvetios",
+   "layer": "near",
+   "i": 316822
+  },
+  {
+   "name": "Ebla",
+   "layer": "near",
+   "i": 319491
+  },
+  {
+   "name": "Salm",
+   "layer": "near",
+   "i": 322041
+  },
+  {
+   "name": "Alkarab",
+   "layer": "near",
+   "i": 323105
+  },
+  {
+   "name": "Veritate",
+   "layer": "near",
+   "i": 324439
+  },
+  {
+   "name": "Poerava",
+   "layer": "near",
+   "i": 324451
+  },
+  {
+   "name": "Axolotl",
+   "layer": "near",
+   "i": 330857
+  },
+  {
+   "name": "Sirius",
+   "layer": "near",
+   "i": 330881
+  },
+  {
+   "name": "Canopus",
+   "layer": "near",
+   "i": 330882
+  },
+  {
+   "name": "Arcturus",
+   "layer": "near",
+   "i": 330883
+  },
+  {
+   "name": "Rigil Kentaurus",
+   "layer": "near",
+   "i": 330884
+  },
+  {
+   "name": "Capella",
+   "layer": "near",
+   "i": 330885
+  },
+  {
+   "name": "Vega",
+   "layer": "near",
+   "i": 330886
+  },
+  {
+   "name": "Aldebaran",
+   "layer": "near",
+   "i": 330887
+  },
+  {
+   "name": "Procyon",
+   "layer": "near",
+   "i": 330888
+  },
+  {
+   "name": "Achernar",
+   "layer": "near",
+   "i": 330889
+  },
+  {
+   "name": "Altair",
+   "layer": "near",
+   "i": 330890
+  },
+  {
+   "name": "Acrux",
+   "layer": "near",
+   "i": 330891
+  },
+  {
+   "name": "Gacrux",
+   "layer": "near",
+   "i": 330892
+  },
+  {
+   "name": "Pollux",
+   "layer": "near",
+   "i": 330893
+  },
+  {
+   "name": "Spica",
+   "layer": "near",
+   "i": 330894
+  },
+  {
+   "name": "Fomalhaut",
+   "layer": "near",
+   "i": 330895
+  },
+  {
+   "name": "Mimosa",
+   "layer": "near",
+   "i": 330896
+  },
+  {
+   "name": "Regulus",
+   "layer": "near",
+   "i": 330897
+  },
+  {
+   "name": "Tiaki",
+   "layer": "near",
+   "i": 330898
+  },
+  {
+   "name": "Mirach",
+   "layer": "near",
+   "i": 330899
+  },
+  {
+   "name": "Alphard",
+   "layer": "near",
+   "i": 330900
+  },
+  {
+   "name": "Dubhe",
+   "layer": "near",
+   "i": 330901
+  },
+  {
+   "name": "Kochab",
+   "layer": "near",
+   "i": 330902
+  },
+  {
+   "name": "Bellatrix",
+   "layer": "near",
+   "i": 330903
+  },
+  {
+   "name": "Elnath",
+   "layer": "near",
+   "i": 330904
+  },
+  {
+   "name": "Eltanin",
+   "layer": "near",
+   "i": 330905
+  },
+  {
+   "name": "Miaplacidus",
+   "layer": "near",
+   "i": 330906
+  },
+  {
+   "name": "Scheat",
+   "layer": "near",
+   "i": 330907
+  },
+  {
+   "name": "Hamal",
+   "layer": "near",
+   "i": 330908
+  },
+  {
+   "name": "Algieba",
+   "layer": "near",
+   "i": 330909
+  },
+  {
+   "name": "Diphda",
+   "layer": "near",
+   "i": 330910
+  },
+  {
+   "name": "Sargas",
+   "layer": "near",
+   "i": 330911
+  },
+  {
+   "name": "Kaus Australis",
+   "layer": "near",
+   "i": 330912
+  },
+  {
+   "name": "Menkar",
+   "layer": "near",
+   "i": 330913
+  },
+  {
+   "name": "Menkent",
+   "layer": "near",
+   "i": 330914
+  },
+  {
+   "name": "Menkalinan",
+   "layer": "near",
+   "i": 330915
+  },
+  {
+   "name": "Peacock",
+   "layer": "near",
+   "i": 330916
+  },
+  {
+   "name": "Alhena",
+   "layer": "near",
+   "i": 330917
+  },
+  {
+   "name": "Alsephina",
+   "layer": "near",
+   "i": 330918
+  },
+  {
+   "name": "Nunki",
+   "layer": "near",
+   "i": 330919
+  },
+  {
+   "name": "Alpheratz",
+   "layer": "near",
+   "i": 330920
+  },
+  {
+   "name": "Algol",
+   "layer": "near",
+   "i": 330921
+  },
+  {
+   "name": "Denebola",
+   "layer": "near",
+   "i": 330922
+  },
+  {
+   "name": "Gienah",
+   "layer": "near",
+   "i": 330924
+  },
+  {
+   "name": "Sheratan",
+   "layer": "near",
+   "i": 330925
+  },
+  {
+   "name": "Mahasim",
+   "layer": "near",
+   "i": 330926
+  },
+  {
+   "name": "Mira",
+   "layer": "near",
+   "i": 330931
+  },
+  {
+   "name": "Betelgeuse",
+   "layer": "far",
+   "i": 0
+  },
+  {
+   "name": "Antares",
+   "layer": "far",
+   "i": 1
+  },
+  {
+   "name": "Rigel",
+   "layer": "far",
+   "i": 2
+  },
+  {
+   "name": "Hadar",
+   "layer": "far",
+   "i": 3
+  },
+  {
+   "name": "Deneb",
+   "layer": "far",
+   "i": 4
+  },
+  {
+   "name": "Atria",
+   "layer": "far",
+   "i": 5
+  },
+  {
+   "name": "Suhail",
+   "layer": "far",
+   "i": 6
+  },
+  {
+   "name": "Adhara",
+   "layer": "far",
+   "i": 7
+  },
+  {
+   "name": "Avior",
+   "layer": "far",
+   "i": 8
+  },
+  {
+   "name": "Shaula",
+   "layer": "far",
+   "i": 9
+  },
+  {
+   "name": "Almach",
+   "layer": "far",
+   "i": 10
+  },
+  {
+   "name": "Wezen",
+   "layer": "far",
+   "i": 11
+  },
+  {
+   "name": "Mirfak",
+   "layer": "far",
+   "i": 12
+  },
+  {
+   "name": "Alnitak",
+   "layer": "far",
+   "i": 13
+  },
+  {
+   "name": "Enif",
+   "layer": "far",
+   "i": 15
+  },
+  {
+   "name": "Polaris",
+   "layer": "far",
+   "i": 16
+  },
+  {
+   "name": "Mirzam",
+   "layer": "far",
+   "i": 17
+  },
+  {
+   "name": "Hassaleh",
+   "layer": "far",
+   "i": 19
+  },
+  {
+   "name": "Tarazed",
+   "layer": "far",
+   "i": 20
+  },
+  {
+   "name": "Dschubba",
+   "layer": "far",
+   "i": 22
+  },
+  {
+   "name": "Kaus Media",
+   "layer": "far",
+   "i": 23
+  },
+  {
+   "name": "Rasalgethi",
+   "layer": "far",
+   "i": 25
+  },
+  {
+   "name": "Rastaban",
+   "layer": "far",
+   "i": 29
+  },
+  {
+   "name": "Arneb",
+   "layer": "far",
+   "i": 30
+  },
+  {
+   "name": "Mebsuta",
+   "layer": "far",
+   "i": 32
+  },
+  {
+   "name": "Lesath",
+   "layer": "far",
+   "i": 34
+  },
+  {
+   "name": "Sadalsuud",
+   "layer": "far",
+   "i": 37
+  },
+  {
+   "name": "Sadalmelik",
+   "layer": "far",
+   "i": 39
+  },
+  {
+   "name": "Nganurganity",
+   "layer": "far",
+   "i": 41
+  },
+  {
+   "name": "Imai",
+   "layer": "far",
+   "i": 42
+  },
+  {
+   "name": "Albaldah",
+   "layer": "far",
+   "i": 43
+  },
+  {
+   "name": "Almaaz",
+   "layer": "far",
+   "i": 47
+  },
+  {
+   "name": "Algenib",
+   "layer": "far",
+   "i": 48
+  },
+  {
+   "name": "Fang",
+   "layer": "far",
+   "i": 52
+  },
+  {
+   "name": "Furud",
+   "layer": "far",
+   "i": 59
+  },
+  {
+   "name": "Alula Borealis",
+   "layer": "far",
+   "i": 60
+  },
+  {
+   "name": "Giausar",
+   "layer": "far",
+   "i": 66
+  },
+  {
+   "name": "Miram",
+   "layer": "far",
+   "i": 70
+  },
+  {
+   "name": "Sulafat",
+   "layer": "far",
+   "i": 80
+  },
+  {
+   "name": "Gudja",
+   "layer": "far",
+   "i": 93
+  },
+  {
+   "name": "Alpherg",
+   "layer": "far",
+   "i": 99
+  },
+  {
+   "name": "Mekbuda",
+   "layer": "far",
+   "i": 121
+  },
+  {
+   "name": "Pipirima",
+   "layer": "far",
+   "i": 122
+  },
+  {
+   "name": "Sheliak",
+   "layer": "far",
+   "i": 132
+  },
+  {
+   "name": "Atlas",
+   "layer": "far",
+   "i": 135
+  },
+  {
+   "name": "Fulu",
+   "layer": "far",
+   "i": 145
+  },
+  {
+   "name": "Alterf",
+   "layer": "far",
+   "i": 148
+  },
+  {
+   "name": "Electra",
+   "layer": "far",
+   "i": 151
+  },
+  {
+   "name": "Atik",
+   "layer": "far",
+   "i": 197
+  },
+  {
+   "name": "Maia",
+   "layer": "far",
+   "i": 202
+  },
+  {
+   "name": "Iklil",
+   "layer": "far",
+   "i": 204
+  },
+  {
+   "name": "Maasym",
+   "layer": "far",
+   "i": 219
+  },
+  {
+   "name": "La Superba",
+   "layer": "far",
+   "i": 237
+  },
+  {
+   "name": "Menkib",
+   "layer": "far",
+   "i": 244
+  },
+  {
+   "name": "Muliphein",
+   "layer": "far",
+   "i": 290
+  },
+  {
+   "name": "Minchir",
+   "layer": "far",
+   "i": 297
+  },
+  {
+   "name": "Sham",
+   "layer": "far",
+   "i": 332
+  },
+  {
+   "name": "Jabbah",
+   "layer": "far",
+   "i": 396
+  },
+  {
+   "name": "Aladfar",
+   "layer": "far",
+   "i": 443
+  },
+  {
+   "name": "Ainalrami",
+   "layer": "far",
+   "i": 459
+  },
+  {
+   "name": "Fumalsamakah",
+   "layer": "far",
+   "i": 523
+  },
+  {
+   "name": "Marsic",
+   "layer": "far",
+   "i": 781
+  },
+  {
+   "name": "Tianyi",
+   "layer": "far",
+   "i": 830
+  },
+  {
+   "name": "Elkurud",
+   "layer": "far",
+   "i": 1061
+  },
+  {
+   "name": "Pleione",
+   "layer": "far",
+   "i": 1480
+  },
+  {
+   "name": "Celaeno",
+   "layer": "far",
+   "i": 2026
+  },
+  {
+   "name": "Tonatiuh",
+   "layer": "far",
+   "i": 2200
+  },
+  {
+   "name": "Asterope",
+   "layer": "far",
+   "i": 3110
+  },
+  {
+   "name": "Xihe",
+   "layer": "far",
+   "i": 3149
+  },
+  {
+   "name": "Piautos",
+   "layer": "far",
+   "i": 3886
+  },
+  {
+   "name": "Mago",
+   "layer": "far",
+   "i": 5152
+  },
+  {
+   "name": "Formosa",
+   "layer": "far",
+   "i": 5656
+  },
+  {
+   "name": "Meleph",
+   "layer": "far",
+   "i": 6260
+  },
+  {
+   "name": "Kamuy",
+   "layer": "far",
+   "i": 6489
+  },
+  {
+   "name": "Baekdu",
+   "layer": "far",
+   "i": 9340
+  },
+  {
+   "name": "Belel",
+   "layer": "far",
+   "i": 22758
+  },
+  {
+   "name": "Lionrock",
+   "layer": "far",
+   "i": 24620
+  },
+  {
+   "name": "Illyrian",
+   "layer": "far",
+   "i": 25516
+  },
+  {
+   "name": "Arcalis",
+   "layer": "far",
+   "i": 29984
+  },
+  {
+   "name": "Ayeyarwady",
+   "layer": "far",
+   "i": 31234
+  },
+  {
+   "name": "Aniara",
+   "layer": "far",
+   "i": 33111
+  },
+  {
+   "name": "Nikawiy",
+   "layer": "far",
+   "i": 33288
+  },
+  {
+   "name": "Mouhoun",
+   "layer": "far",
+   "i": 35288
+  },
+  {
+   "name": "Kaveh",
+   "layer": "far",
+   "i": 39509
+  },
+  {
+   "name": "Hunahpu",
+   "layer": "far",
+   "i": 41040
+  },
+  {
+   "name": "Dingolay",
+   "layer": "far",
+   "i": 50363
+  },
+  {
+   "name": "Hoggar",
+   "layer": "far",
+   "i": 55575
+  },
+  {
+   "name": "Bosona",
+   "layer": "far",
+   "i": 56280
+  },
+  {
+   "name": "Citadelle",
+   "layer": "far",
+   "i": 58819
+  },
+  {
+   "name": "Mahsati",
+   "layer": "far",
+   "i": 60528
+  },
+  {
+   "name": "Bibha",
+   "layer": "far",
+   "i": 100816
+  },
+  {
+   "name": "Hunor",
+   "layer": "far",
+   "i": 101828
+  },
+  {
+   "name": "Uruk",
+   "layer": "far",
+   "i": 131118
+  }
+ ],
+ "systems": {
+  "file": "systems.json",
+  "n_systems": 4837,
+  "n_planets": 6445,
+  "linked_to_gaia_star": 1228
+ },
+ "objects": [
+  {
+   "name": "T CrB",
+   "link": "/tcrb/",
+   "note": "recurrent nova; erupted 1866 and 1946, due again",
+   "d": 915.8,
+   "rel": 0.025,
+   "plx": 1.092,
+   "plx_err": 0.027499999850988388,
+   "xyz": [
+    451.236,
+    411.657,
+    682.294
+   ]
+  },
+  {
+   "name": "RS Oph",
+   "link": "/tcrb/#family",
+   "note": "symbiotic recurrent nova; 2006, 2021",
+   "d": 2679.5,
+   "rel": 0.061,
+   "plx": 0.3732,
+   "plx_err": 0.02280000038444996,
+   "xyz": [
+    2479.928,
+    892.8,
+    482.43
+   ]
+  }
+ ],
+ "unplaced": [
+  {
+   "name": "V347 Nor",
+   "link": "/v347nor/",
+   "why": "parallax 0.337 +- 0.114 mas (S/N 3.0): too uncertain to place"
+  },
+  {
+   "name": "DE Cir",
+   "link": "/v347nor/#decir",
+   "why": "parallax 0.127 +- 0.058 mas (S/N 2.2): too uncertain to place"
+  },
+  {
+   "name": "V3890 Sgr",
+   "link": "/tcrb/#family",
+   "why": "parallax 0.048 +- 0.045 mas (S/N 1.1): too uncertain to place"
+  },
+  {
+   "name": "V745 Sco",
+   "link": "/tcrb/#family",
+   "why": "parallax 0.100 +- 0.076 mas (S/N 1.3): too uncertain to place"
+  }
+ ],
+ "sources": {
+  "near": "Gaia Catalogue of Nearby Stars (Gaia Collaboration, Smart et al. 2021, A&A 649, A6; VizieR J/A+A/649/A6/table1c), distance-posterior medians; plus Hipparcos (ESA 1997 / van Leeuwen 2007) for bright stars Gaia lacks",
+  "far": "Gaia DR3 and Hipparcos stars to G < 9 (the /sky/ layer) with parallax/error > 5, at 1/parallax",
+  "systems": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars), retrieved 2026-11-30",
+  "objects": "Gaia DR3 parallaxes",
+  "colour": "the /sky/ viewer's Gaia XP calibration"
+ },
+ "caveats": [
+  "absolute magnitudes are not corrected for dust (negligible within 100 pc; far stars drawn too faint and red)",
+  "planet orbit orientation on the sky (longitude of the node) is not measured for most planets and is drawn at 0",
+  "planet positions along their orbits are measured only where a transit time exists"
+ ]
+}

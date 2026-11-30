@@ -372,7 +372,7 @@ def wgsn_names():
         d = next((i for i, x in enumerate(f) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", x)), None)
         hip = f[d - 4] if d else "_"
         if hip.isdigit():
-            names[int(hip)] = f[0]
+            names[int(hip)] = line[:18].strip()          # column 1 is fixed width: 'Kaus Australis', not 'Kaus'
     return names
 
 
