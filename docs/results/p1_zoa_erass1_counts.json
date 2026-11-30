@@ -1,0 +1,114 @@
+{
+ "experiment": "EXP-2026-05 step 1 (raw X-ray counts; no counterparts, no star veto)",
+ "catalogue": "eRASS1 Main v1.2 (Merloni+2024), 0.2-2.3 keV",
+ "n_rows": 930203,
+ "selection": "EXT == 0 and DET_LIKE_0 > 6",
+ "n_selected": 903519,
+ "bins": [
+  {
+   "abs_b": [
+    0,
+    5
+   ],
+   "n": 49857,
+   "area_deg2": 1797.7,
+   "per_deg2": 27.73,
+   "per_deg2_err": 0.12,
+   "median_pos_err_arcsec": 4.43,
+   "median_exposure_s": 141.3,
+   "ratio_to_40_60": 0.561
+  },
+  {
+   "abs_b": [
+    5,
+    10
+   ],
+   "n": 60123,
+   "area_deg2": 1784.0,
+   "per_deg2": 33.7,
+   "per_deg2_err": 0.14,
+   "median_pos_err_arcsec": 4.41,
+   "median_exposure_s": 141.8,
+   "ratio_to_40_60": 0.681
+  },
+  {
+   "abs_b": [
+    10,
+    15
+   ],
+   "n": 65785,
+   "area_deg2": 1756.8,
+   "per_deg2": 37.45,
+   "per_deg2_err": 0.15,
+   "median_pos_err_arcsec": 4.38,
+   "median_exposure_s": 148.5,
+   "ratio_to_40_60": 0.757
+  },
+  {
+   "abs_b": [
+    15,
+    20
+   ],
+   "n": 71896,
+   "area_deg2": 1716.1,
+   "per_deg2": 41.89,
+   "per_deg2_err": 0.16,
+   "median_pos_err_arcsec": 4.32,
+   "median_exposure_s": 147.3,
+   "ratio_to_40_60": 0.847
+  },
+  {
+   "abs_b": [
+    20,
+    30
+   ],
+   "n": 155151,
+   "area_deg2": 3258.6,
+   "per_deg2": 47.61,
+   "per_deg2_err": 0.12,
+   "median_pos_err_arcsec": 4.24,
+   "median_exposure_s": 161.8,
+   "ratio_to_40_60": 0.962
+  },
+  {
+   "abs_b": [
+    30,
+    40
+   ],
+   "n": 147992,
+   "area_deg2": 2945.2,
+   "per_deg2": 50.25,
+   "per_deg2_err": 0.13,
+   "median_pos_err_arcsec": 4.23,
+   "median_exposure_s": 167.8,
+   "ratio_to_40_60": 1.016
+  },
+  {
+   "abs_b": [
+    40,
+    60
+   ],
+   "n": 227804,
+   "area_deg2": 4604.6,
+   "per_deg2": 49.47,
+   "per_deg2_err": 0.1,
+   "median_pos_err_arcsec": 4.35,
+   "median_exposure_s": 161.5,
+   "ratio_to_40_60": 1.0
+  },
+  {
+   "abs_b": [
+    60,
+    90
+   ],
+   "n": 124911,
+   "area_deg2": 2763.4,
+   "per_deg2": 45.2,
+   "per_deg2_err": 0.13,
+   "median_pos_err_arcsec": 4.5,
+   "median_exposure_s": 131.9,
+   "ratio_to_40_60": 0.914
+  }
+ ],
+ "caveat": "Area assumes full coverage of l = 180-360 deg; eRASS1 exposure varies with ecliptic latitude, so the median exposure per bin is reported to show whether the trend is absorption or scan."
+}

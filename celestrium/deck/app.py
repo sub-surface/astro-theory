@@ -243,7 +243,7 @@ class Menu(Screen):
         self.query_one("#menu-binary", CanvasView).set_draw(
             lambda c, r: Binary(q=TCRB["q"], incl_deg=TCRB["incl"], phase=ph).draw(c, r).runs())
         t = Text()
-        t.append("T CrB now", style=f"bold {pal['ink']}"); t.append(f"   φ {ph:.3f} · model geometry\n\n", style=pal["dim"])
+        t.append("T CrB now", style=f"bold {pal['ink']}"); t.append(f"   φ {ph:.3f} ± {tc.get('phase_err', 0):.3f} · model geometry\n\n", style=pal["dim"])
         if s.get("site"):
             kv(t, "site", s["site"], pal)
             kv(t, "LST", s["lst"], pal)
@@ -482,7 +482,7 @@ class Console(Screen):
         self.query_one("#c-binary", CanvasView).set_draw(
             lambda c, r: Binary(q=TCRB["q"], incl_deg=TCRB["incl"], phase=ph).draw(c, r).runs())
         t = Text()
-        kv(t, "phase φ", f"{ph:.3f}", pal)
+        kv(t, "phase φ", f"{ph:.3f} ± {tc.get('phase_err', 0):.3f}", pal)
         kv(t, "giant front", f"in {tc.get('days_to_conjunction', 0):.0f} d", pal)
         V = tc.get("V")
         if V:

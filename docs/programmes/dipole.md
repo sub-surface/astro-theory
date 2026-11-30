@@ -54,6 +54,8 @@ Every dipole measurement masks the Galactic plane, |b| < 20–30°, because opti
 
 **Milestones.** Data in hand by **7 December 2026**; result and ledger entry by **14 December 2026**. Both are on the observing calendar.
 
+**First look (30 November, raw X-ray counts only).** eRASS1 Main v1.2 has 903,519 point sources with DET_LIKE_0 > 6 in the German half-sky; the median positional error is 4.3″. Their surface density falls from 49.5 ± 0.1 per deg² at 40° < |b| < 60° to 37.5 at 10–15° and 27.7 ± 0.1 at |b| < 5°, which is 0.56 of the high-latitude value. The median exposure barely changes with latitude (141–168 s), so this is absorption of the 0.2–2.3 keV band by Galactic gas, not scan depth. Stars add sources in the plane, so the AGN deficit there is larger still. The soft band alone will not fill the mask near b = 0; the counterpart step should add the eRASS1 Hard catalogue (2.3–5 keV) and test whether its density stays flat. Script: [`scripts/dipole/zoa_erass1_counts.py`](../../scripts/dipole/zoa_erass1_counts.py); numbers: `docs/results/p1_zoa_erass1_counts.json`.
+
 ## Rerun queue
 
 1. ~~**Clustering-aware errors**~~ done for CatWISE (Secrest+21) and Quaia, 2026-11-27 (EXP-2026-07, above). Remaining: NVSS/RACS/LoTSS radio samples. Originally: for every dipole amplitude, lognormal/Gaussian mocks with the real mask and selection function (≥10³), or jackknife over sky patches. Requirement for any significance.

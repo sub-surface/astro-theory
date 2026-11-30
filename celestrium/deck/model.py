@@ -154,7 +154,13 @@ def tcrb() -> Dict:
     from .wire import TCRB, orbit_phase
     jd = Time.now().jd
     ph = float(orbit_phase(jd, TCRB["t0"], TCRB["period"]))
-    out = {"phase": round(ph, 3), "phase_note": "0 = giant in front (deeper ellipsoidal minimum)",
+    # Uncertainty (CLAUDE.md 3A, no naked numbers): the period error (0.064 d, bootstrap in EXP-2026-Y) propagated
+    # over the cycles since t0, in quadrature with the 0.011-cycle offset between our minimum and the literature
+    # light-minimum ephemeris, taken as the systematic floor until DR4's RVs fix the conjunction (prediction P2).
+    n_cyc = abs(jd - TCRB["t0"]) / TCRB["period"]
+    ph_err = float(((n_cyc * 0.064 / TCRB["period"]) ** 2 + 0.011 ** 2) ** 0.5)
+    out = {"phase": round(ph, 3), "phase_err": round(ph_err, 3),
+           "phase_note": "0 = giant in front (deeper ellipsoidal minimum); error: period + ephemeris offset",
            "days_to_conjunction": round((1 - ph) * TCRB["period"], 1),
            "days_to_half": round(((0.5 - ph) % 1) * TCRB["period"], 1),
            "model": {"q": round(TCRB["q"], 3), "incl_deg": TCRB["incl"], "period_d": TCRB["period"]}}
