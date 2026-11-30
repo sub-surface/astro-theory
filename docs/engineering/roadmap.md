@@ -560,7 +560,12 @@ Standalone binaries (PyInstaller, about 150 MB) are the fallback if the launcher
   light-curve summaries for the 1,315 catalogue targets.
   - Run them as a scheduled job (the existing Task Scheduler job, or Actions cron) and publish static JSON.
   - The same JSON doubles as the deck's feed: one pipeline, two surfaces.
-- Free-text object lookup in the browser depends on the archives' CORS headers. Check before promising it.
+- Free-text object lookup in the browser was checked against the archives' CORS headers on 2026-11-30.
+  - SIMBAD (IDIA mirror) and Sesame send `Access-Control-Allow-Origin: *`, so name resolution can run in the
+    browser.
+  - Gaia (ESA TAP) and IRSA ZTF send none, so the browser can't call them directly. Use the weekly batches for
+    catalogue targets, and optionally a small Cloudflare Worker relay with edge caching and a rate limit for
+    free-text Gaia/ZTF.
 
 Publishing is outward-facing, so nothing is published without Leon's go.
 
