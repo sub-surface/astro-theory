@@ -23,6 +23,8 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
+from textual.command import Hit, Hits, Provider
+from textual.system_commands import SystemCommandsProvider
 from textual.theme import Theme
 from textual.widgets import Footer, Input, OptionList, Static
 from textual.widgets.option_list import Option
@@ -70,7 +72,7 @@ def runs_text(rows, pal: Dict[str, str]) -> Text:
     t = Text(no_wrap=True, overflow="crop")
     for i, row in enumerate(rows):
         for s, c in row:
-            t.append(s, style=pal.get(c, pal["ink"]) if c else pal["ink"])
+            t.append(s, style=c if c and c.startswith("#") else pal.get(c, pal["ink"]) if c else pal["ink"])
         if i < len(rows) - 1:
             t.append("\n")
     return t
@@ -179,14 +181,18 @@ MENU = [("console", "Console", "the morning view: alerts, streams, sky, T CrB, c
         ("object", "Object", "resolve anything: identity, tonight, Gaia, light curve, context, exports"),
         ("wallpaper", "Wallpaper", "an all-sky map of the programmes' sky, new palette each time"),
         ("sky", "Sky", "the sky over the site: every target, the Moon, the dipoles; ←/→ moves time"),
+        ("gallery", "Gallery", "every export in the terminal: wallpapers, finding charts, light curves"),
         ("settings", "Settings", "theme · sound · splash · motion"),
         ("quit", "Quit", "")]
+
+
+KEYS = {"sky": "k"}
 
 
 class Menu(Screen):
     BINDINGS = [Binding("c", "pick('console')", "console"), Binding("o", "pick('object')", "object"),
                 Binding("w", "pick('wallpaper')", "wallpaper"), Binding("k", "pick('sky')", "sky"),
-                Binding("s", "pick('settings')", "settings"),
+                Binding("g", "pick('gallery')", "gallery"), Binding("s", "pick('settings')", "settings"),
                 Binding("q", "pick('quit')", "quit")]
 
     def compose(self) -> ComposeResult:
@@ -202,7 +208,7 @@ class Menu(Screen):
     def _label(self, key, name, desc) -> Text:
         pal = self.app.pal
         t = Text()
-        t.append(f" {'k' if key == 'sky' else key[0]}  ", style=pal["accent"]); t.append(f"{name:<11}", style=f"bold {pal['ink']}")
+        t.append(f" {KEYS.get(key, key[0])}  ", style=pal["accent"]); t.append(f"{name:<11}", style=f"bold {pal['ink']}")
         t.append(desc, style=pal["dim"])
         return t
 
@@ -213,6 +219,15 @@ class Menu(Screen):
         self.query_one("#menu-logo", Static).update(logo)
         self.query_one("#menu-list", OptionList).focus()
         self._tonight()
+
+    def repaint(self) -> None:
+        ol = self.query_one("#menu-list", OptionList)
+        keep = ol.highlighted
+        ol.clear_options()
+        for k, n, d in MENU:
+            ol.add_option(Option(self._label(k, n, d), id=k))
+        ol.highlighted = keep
+        self.on_mount()
 
     @work(thread=True)
     def _tonight(self) -> None:
@@ -253,6 +268,8 @@ class Menu(Screen):
             self.app.push_screen(Settings())
         elif key == "sky":
             self.app.push_screen(SkyScreen())
+        elif key == "gallery":
+            self.app.push_screen(Gallery())
         elif key == "wallpaper":
             self.app.make_wallpaper()
         elif key == "quit":
@@ -260,16 +277,27 @@ class Menu(Screen):
 
 
 # ==================================================================================================== console
+# load-more ladder: widen the window, then open the wide net (items that matched no programme)
+WINDOWS = [(7, False, "7 days"), (14, False, "14 days"), (30, False, "30 days"), (90, False, "90 days"),
+           (365, False, "a year"), (365, True, "everything seen")]
+QUICK = [("all", None), ("act", "act"), ("P1 dipole", "P1"), ("P2 novae", "P2"), ("P3 transients", "P3"),
+         ("P4 theory", "P4"), ("P5 particles", "P5"), ("GCN", "gcn"), ("Lasair", "lasair")]
+
+
 class Console(Screen):
-    BINDINGS = [Binding("escape,q", "app.pop_screen", "back"), Binding("r", "reload", "reload"),
-                Binding("p", "poll", "poll feeds"), Binding("enter", "open", "open link", show=False),
+    BINDINGS = [Binding("escape,q", "back", "back"), Binding("slash", "search", "search"),
+                Binding("f", "quick", "filter"), Binding("m", "more", "load more"),
+                Binding("r", "reload", "reload"), Binding("p", "poll", "poll feeds"),
+                Binding("enter", "open", "open link", show=False),
                 Binding("o", "object", "object"), Binding("w", "app.wallpaper", "wallpaper")]
 
     def compose(self) -> ComposeResult:
         yield Static(id="c-head")
         yield Static(id="c-streams")
         with Horizontal(id="c-main"):
-            yield OptionList(id="c-alerts")
+            with Vertical(id="c-left"):
+                yield Input(placeholder="filter › words in title, source or programme (esc clears)", id="c-filter")
+                yield OptionList(id="c-alerts")
             with VerticalScroll(id="c-detail-wrap"):
                 yield Static(id="c-detail")
         with Horizontal(id="c-bottom"):
@@ -282,7 +310,12 @@ class Console(Screen):
         self.data: Dict = {}
         self.seen: set = set()
         self.first = True
-        self.query_one("#c-alerts").border_title = "alerts · 7 days"
+        self.win = 0                    # index into WINDOWS
+        self.quick = 0                  # index into QUICK
+        self.text = ""
+        self.shown: List[Dict] = []
+        self.query_one("#c-filter").display = False
+        self.query_one("#c-alerts").focus()
         self.query_one("#c-detail-wrap").border_title = "detail"
         self.query_one("#c-binary").border_title = "T CrB · model"
         self.query_one("#c-tcrb").border_title = "T CrB · measured"
@@ -298,7 +331,96 @@ class Console(Screen):
     @work(thread=True, exclusive=True, group="console")
     def _load_view(self) -> None:
         d = model.console()
+        days, wide, _ = WINDOWS[self.win]
+        d["alerts"] = model._guard(model.alerts, days, 3000, wide)
         self.app.call_from_thread(self._show, d)
+
+    # ---- filtering -------------------------------------------------------------------------------------
+    def _match(self, it: Dict) -> bool:
+        q = QUICK[self.quick][1]
+        if q == "act" and not it["act"]:
+            return False
+        if q in ("gcn", "lasair") and not it["source"].lower().startswith(q):
+            return False
+        if q and q.startswith("P") and not any(k.startswith(q) for k in (it.get("hits") or {})):
+            return False
+        if self.text:
+            hay = " ".join([it["title"], it["source"], " ".join(it.get("hits") or {}),
+                            " ".join(w for ws in (it.get("hits") or {}).values() for w in ws)]).lower()
+            return all(w in hay for w in self.text.lower().split())
+        return True
+
+    def _list(self) -> None:
+        pal = self.app.pal
+        a = self.data.get("alerts", {}) or {}
+        items = a.get("items", []) or []
+        self.shown = [it for it in items if self._match(it)]
+        ol = self.query_one("#c-alerts", OptionList)
+        prev = ol.highlighted
+        ol.clear_options()
+        for i, it in enumerate(self.shown):
+            uid = it["link"] or it["title"]
+            mark = "◆" if it["act"] else "◇" if it["score"] >= 3 else "·" if it["score"] >= 1 else " "
+            line = Text()
+            line.append(f" {mark} ", style=pal["sig3"] if it["act"] else pal["sig1"] if it["score"] >= 3 else pal["sig0"])
+            line.append(f"{it['day'][5:]} ", style=pal["dim"])
+            line.append(f"{it['source'][:13]:<13} ", style=pal["dim"])
+            line.append(it["title"][:140], style=f"bold {pal['ink']}" if uid in self.fresh else pal["ink"])
+            ol.add_option(Option(line, id=f"a{i}"))
+        title = [f"alerts · {WINDOWS[self.win][2]}"]
+        if self.quick:
+            title.append(QUICK[self.quick][0])
+        if self.text:
+            title.append(f"“{self.text}”")
+        title.append(f"{len(self.shown)} of {len(items)}")
+        more = "m: load more" if self.win < len(WINDOWS) - 1 else "all loaded"
+        self.query_one("#c-alerts").border_title = " · ".join(title)
+        self.query_one("#c-alerts").border_subtitle = f"/ search · f filter · {more}"
+        if self.shown:
+            ol.highlighted = min(prev or 0, len(self.shown) - 1)
+            self._detail(self.shown[ol.highlighted])
+        else:
+            self.query_one("#c-detail", Static).update(Text("nothing matches; f cycles filters, esc clears the search",
+                                                            style=pal["dim"]))
+
+    def action_search(self) -> None:
+        inp = self.query_one("#c-filter", Input)
+        inp.display = True
+        inp.focus()
+
+    @on(Input.Changed, "#c-filter")
+    def _typed(self, ev: Input.Changed) -> None:
+        self.text = ev.value.lstrip("/").strip()
+        self._list()
+
+    @on(Input.Submitted, "#c-filter")
+    def _done(self, ev) -> None:
+        self.query_one("#c-alerts").focus()
+        if not self.text:
+            self.query_one("#c-filter").display = False
+
+    def action_back(self) -> None:
+        inp = self.query_one("#c-filter", Input)
+        if inp.display:
+            inp.value = ""; self.text = ""; inp.display = False
+            self.query_one("#c-alerts").focus(); self._list()
+        else:
+            self.app.pop_screen()
+
+    def action_quick(self) -> None:
+        self.quick = (self.quick + 1) % len(QUICK)
+        self._list()
+
+    def action_more(self) -> None:
+        if self.win < len(WINDOWS) - 1:
+            self.win += 1
+            self.app.notify(f"loading {WINDOWS[self.win][2]}" + (" (unscored items too)" if WINDOWS[self.win][1] else ""),
+                            timeout=3)
+            self.action_reload()
+
+    def repaint(self) -> None:
+        if self.data:
+            self._show(self.data)
 
     def _clock(self) -> None:
         if self.data:
@@ -333,30 +455,19 @@ class Console(Screen):
         t.append(f"│ repo {r.get('commit', '?')}", style=pal["dim"])
         if r.get("dirty"):
             t.append(f" +{r['dirty']}", style=pal["accent"])
-        t.append(f"  │ {a.get('n', 0)} items · ", style=pal["dim"])
+        t.append(f"  │ {a.get('n', 0)} items · {WINDOWS[self.win][2]} · ", style=pal["dim"])
         t.append(f"{a.get('act', 0)} act", style=pal["accent"] if a.get("act") else pal["dim"])
         self.query_one("#c-streams", Static).update(t)
-        # alerts
-        ol = self.query_one("#c-alerts", OptionList)
-        prev = ol.highlighted
-        ol.clear_options()
-        items = a.get("items", [])
+        # alerts: arrivals are new uids since the last refresh (bold until the next one)
+        items = a.get("items", []) or []
         new = []
-        for i, it in enumerate(items):
+        self.fresh = set()
+        for it in items:
             uid = it["link"] or it["title"]
-            fresh = (not self.first) and uid not in self.seen
-            if fresh:
-                new.append(it)
+            if not self.first and uid not in self.seen:
+                new.append(it); self.fresh.add(uid)
             self.seen.add(uid)
-            mark = "◆" if it["act"] else "◇" if it["score"] >= 3 else "·"
-            line = Text()
-            line.append(f" {mark} ", style=pal["sig3"] if it["act"] else pal["sig1"] if it["score"] >= 3 else pal["sig0"])
-            line.append(f"{it['source'][:14]:<14} ", style=pal["dim"])
-            line.append(it["title"][:120], style=f"bold {pal['ink']}" if fresh else pal["ink"])
-            ol.add_option(Option(line, id=f"a{i}"))
-        if items:
-            ol.highlighted = min(prev or 0, len(items) - 1)
-            self._detail(items[ol.highlighted])
+        self._list()
         if new and not self.first:
             self.app.notify(f"{len(new)} new item(s): {new[0]['title'][:60]}", title="arrived", timeout=8)
             urgent = any("supernova" in (i["source"] + i["title"]).lower() or "snews" in i["source"].lower() for i in new)
@@ -410,7 +521,7 @@ class Console(Screen):
 
     @on(OptionList.OptionHighlighted, "#c-alerts")
     def _hl(self, ev) -> None:
-        items = self.data.get("alerts", {}).get("items", [])
+        items = self.shown
         i = ev.option_index
         if 0 <= i < len(items):
             self._detail(items[i])
@@ -420,7 +531,7 @@ class Console(Screen):
         self.action_open()
 
     def action_open(self) -> None:
-        items = self.data.get("alerts", {}).get("items", [])
+        items = self.shown
         i = self.query_one("#c-alerts", OptionList).highlighted
         if i is not None and 0 <= i < len(items) and items[i].get("link"):
             webbrowser.open(items[i]["link"])
@@ -504,14 +615,13 @@ class ObjectScreen(Screen):
         r = model.cached("resolve", name.strip().lower(), lambda: model.resolve(name))
         self.app.call_from_thread(self._got_resolve, r)
 
-    def _got_resolve(self, r) -> None:
+    def _paint_identity(self, r) -> bool:
         pal = self.app.pal
-        self.view["resolve"] = r
         t = Text()
         if "error" in r:
             t.append(r["error"], style=pal["sig3"])
             self.query_one("#o-id", Static).update(t)
-            return
+            return False
         t.append(r["name"] + "\n", style=f"bold {pal['ink']}")
         kv(t, "type", f"{r.get('otype') or '?'}  ({r.get('class') or '?'})", pal)
         kv(t, "ICRS", r["sexa"], pal)
@@ -520,6 +630,19 @@ class ObjectScreen(Screen):
         kv(t, "const.", r.get("constellation", ""), pal)
         kv(t, "match", r.get("match", ""), pal, pal["dim"])
         self.query_one("#o-id", Static).update(t)
+        return True
+
+    def repaint(self) -> None:
+        if "resolve" in self.view:
+            self._paint_identity(self.view["resolve"])
+        for part in ("visibility", "gaia", "ztf", "context"):
+            if part in self.view:
+                self._got(part, self.view[part])
+
+    def _got_resolve(self, r) -> None:
+        self.view["resolve"] = r
+        if not self._paint_identity(r):
+            return
         ra, dec = r["ra"], r["dec"]
         self._pending("#o-alt", "computing tonight from the site in .env")
         self._pending("#o-gaia", "querying Gaia DR3 (ESA → VizieR CDS → VizieR CfA)")
@@ -646,7 +769,8 @@ class ObjectScreen(Screen):
                 from .wire import orbit_phase
                 ph = orbit_phase(Time.now().jd, b["t0_jd"], b["period_d"]) if b.get("t0_jd") else 0.25
                 p = export.binary(b, ph, self.view["resolve"]["name"])
-            self.app.call_from_thread(self.app.notify, str(p), title=f"{kind} saved", timeout=12)
+            self.app.call_from_thread(self.app.notify, str(p), title=f"{kind} saved", timeout=8)
+            self.app.call_from_thread(self.app.push_screen, ImageScreen(p))
             if self.app.settings.get("sound"):
                 chime.play("soft")
         except Exception as e:  # noqa: BLE001
@@ -730,6 +854,11 @@ class SkyScreen(Screen):
         self.query_one("#k-list").border_title = "up in the dark tonight"
         self._load(); self._tonight()
 
+    def repaint(self) -> None:
+        self._draw()
+        if self.tn:
+            self._show_tonight(self.tn)
+
     def action_step(self, hours: float) -> None:
         from datetime import timedelta
         self.when += timedelta(hours=hours); self._load()
@@ -808,6 +937,122 @@ class SkyScreen(Screen):
         self.query_one("#k-list", Static).update(t)
 
 
+# ===================================================================================================== images
+class ImageScreen(Screen):
+    """One image, full screen, in half-block true colour. enter opens it in the system viewer."""
+    BINDINGS = [Binding("escape,q", "app.pop_screen", "back"), Binding("enter", "external", "open in viewer"),
+                Binding("c", "toggle_fit", "fill / fit")]
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = Path(path)
+        self.fit = "contain"
+
+    def compose(self) -> ComposeResult:
+        yield CanvasView(id="img")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        from . import imageview
+        info = imageview.size_info(self.path) or ""
+        self.query_one("#img").border_title = f"{self.path.name} · {info}"
+        self.query_one("#img").border_subtitle = "half-block preview, contrast-stretched · enter opens the full image"
+        self._set()
+
+    def _set(self) -> None:
+        from . import imageview
+        bg = PALETTES[self.app.settings.get("theme", "ink")]["bg"]
+        self.query_one("#img", CanvasView).set_draw(lambda c, r: imageview.halfblock(self.path, c, r, bg, self.fit))
+
+    def action_toggle_fit(self) -> None:
+        self.fit = "cover" if self.fit == "contain" else "contain"
+        self._set()
+
+    def action_external(self) -> None:
+        import os
+        try:
+            os.startfile(str(self.path))                      # Windows
+        except AttributeError:
+            webbrowser.open(self.path.as_uri())
+
+    def repaint(self) -> None:
+        self._set()
+
+
+class Gallery(Screen):
+    BINDINGS = [Binding("escape,q", "app.pop_screen", "back"), Binding("enter", "view", "view"),
+                Binding("o", "external", "open in viewer"), Binding("w", "paint", "new wallpaper"),
+                Binding("r", "reload", "reload")]
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="g-main"):
+            yield OptionList(id="g-list")
+            yield CanvasView(id="g-preview")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.files = []
+        self.action_reload()
+        self.query_one("#g-list").focus()
+
+    def action_reload(self) -> None:
+        from . import imageview
+        pal = self.app.pal
+        self.files = imageview.gallery()
+        ol = self.query_one("#g-list", OptionList)
+        keep = ol.highlighted
+        ol.clear_options()
+        for p in self.files:
+            t = Text()
+            kind = imageview.describe(p)
+            t.append(f" {kind:<14}", style=pal["accent"] if kind == "wallpaper" else pal["ink"])
+            stamp = p.stem.split("-")[-2:] if p.stem.count("-") >= 2 else [p.stem]
+            t.append(" ".join(stamp), style=pal["dim"])
+            ol.add_option(Option(t))
+        self.query_one("#g-list").border_title = f"exports · {len(self.files)}"
+        self.query_one("#g-list").border_subtitle = "data/deck/exports"
+        if self.files:
+            ol.highlighted = min(keep or 0, len(self.files) - 1)
+            self._preview(ol.highlighted)
+        else:
+            self.query_one("#g-preview", CanvasView).update(Text("nothing exported yet: w paints a wallpaper",
+                                                                 style=pal["dim"]))
+
+    def _preview(self, i: int) -> None:
+        from . import imageview
+        if not (0 <= i < len(self.files)):
+            return
+        p = self.files[i]
+        bg = PALETTES[self.app.settings.get("theme", "ink")]["bg"]
+        w = self.query_one("#g-preview", CanvasView)
+        w.border_title = f"{p.name} · {imageview.size_info(p) or ''}"
+        w.set_draw(lambda c, r: imageview.halfblock(p, c, r, bg))
+
+    @on(OptionList.OptionHighlighted, "#g-list")
+    def _hl(self, ev) -> None:
+        self._preview(ev.option_index)
+
+    @on(OptionList.OptionSelected, "#g-list")
+    def _sel(self, ev) -> None:
+        self.action_view()
+
+    def action_view(self) -> None:
+        i = self.query_one("#g-list", OptionList).highlighted
+        if i is not None and 0 <= i < len(self.files):
+            self.app.push_screen(ImageScreen(self.files[i]))
+
+    def action_external(self) -> None:
+        i = self.query_one("#g-list", OptionList).highlighted
+        if i is not None and 0 <= i < len(self.files):
+            ImageScreen(self.files[i]).action_external()
+
+    def action_paint(self) -> None:
+        self.app.make_wallpaper(then=self.action_reload)
+
+    def repaint(self) -> None:
+        self.action_reload()
+
+
 # =================================================================================================== settings
 class Settings(Screen):
     BINDINGS = [Binding("escape,q", "app.pop_screen", "back")]
@@ -839,6 +1084,11 @@ class Settings(Screen):
             else:
                 v = self.app.settings.get(k)
                 for o in opts:
+                    if k == "theme":                      # a swatch of each palette: bg, ink, accent, accent2
+                        Q = PALETTES[o]
+                        t.append(" ")
+                        for c in ("bg", "ink", "acc", "acc2"):
+                            t.append("▌", style=f"{Q[c]} on {Q['bg']}")
                     t.append(f" {o} ", style=f"bold {pal['bg_inv']} on {pal['accent']}" if o == v else pal["dim"])
             ol.add_option(Option(t, id=k))
         ol.highlighted = keep
@@ -854,11 +1104,15 @@ class Settings(Screen):
         opts = dict(self.ITEMS)[k]
         cur = self.app.settings.get(k)
         nxt = opts[(opts.index(cur) + 1) % len(opts)] if cur in opts else opts[0]
-        self.app.settings[k] = nxt
-        save_settings(self.app.settings)
         if k == "theme":
-            self.app.apply_theme(nxt)
+            self.app.apply_theme(nxt)                 # saves, repaints every open screen
+        else:
+            self.app.settings[k] = nxt
+            save_settings(self.app.settings)
         self._fill(idx)
+
+    def repaint(self) -> None:
+        self._fill(self.query_one("#s-list", OptionList).highlighted or 0)
 
 
 # ======================================================================================================== app
@@ -878,7 +1132,9 @@ Screen { background: $background; color: $foreground; }
 #menu-tonight { height: auto; }
 #c-head, #c-streams { height: 1; padding: 0 1; }
 #c-main { height: 1fr; }
-#c-alerts { width: 3fr; border: round $panel; background: $background; }
+#c-left { width: 3fr; }
+#c-filter { height: 3; border: tall $accent; background: $background; margin: 0; }
+#c-alerts { height: 1fr; border: round $panel; background: $background; }
 #c-detail-wrap { width: 2fr; border: round $panel; padding: 0 1; }
 #c-bottom { height: 13; }
 #c-binary { width: 34; height: 100%; border: round $panel; }
@@ -891,6 +1147,10 @@ Screen { background: $background; color: $foreground; }
 #s-list { border: round $panel; background: $background; margin: 1 2; }
 #s-head { height: 1; padding: 0 1; margin-top: 1; }
 #k-head { height: 1; padding: 0 1; }
+#g-main { height: 1fr; }
+#g-list { width: 40; border: round $panel; background: $background; }
+#g-preview { width: 1fr; height: 100%; border: round $panel; }
+#img { height: 1fr; border: round $panel; }
 #k-main { height: 1fr; }
 #k-map { width: 3fr; height: 100%; border: round $panel; }
 #k-side { width: 2fr; }
@@ -900,9 +1160,39 @@ OptionList > .option-list--option-highlighted { background: $boost; }
 """
 
 
+class DeckCommands(Provider):
+    """The ^p palette, in the deck's own terms: its five themes (the same list as Settings), its screens, and its
+    toggles. Textual's own theme list is not offered, so there is one theme system."""
+
+    def _commands(self):
+        app = self.app
+        for name in PALETTES:
+            cur = " (current)" if app.settings.get("theme") == name else ""
+            yield f"theme: {name}{cur}", (lambda n=name: app.apply_theme(n)), "colour theme, saved to settings"
+        for key, title, desc in MENU:
+            if key != "quit":
+                yield f"go: {title.lower()}", (lambda k=key: app.go(k)), desc
+        snd = "off" if app.settings.get("sound") else "on"
+        yield f"sound: turn {snd}", app.toggle_sound, "the soft chime on arrivals and finished jobs"
+        yield "sound: test the chime", (lambda: chime.play("alert")), "plays the alert chime once"
+        yield "wallpaper: paint a new one", app.make_wallpaper, "3840x2160, random palette"
+
+    async def discover(self) -> Hits:
+        for title, fn, help_ in self._commands():
+            yield Hit(1.0, title, fn, help=help_)
+
+    async def search(self, query: str) -> Hits:
+        m = self.matcher(query)
+        for title, fn, help_ in self._commands():
+            sc = m.match(title)
+            if sc > 0:
+                yield Hit(sc, m.highlight(title), fn, help=help_)
+
+
 class Deck(App):
     CSS = CSS
     TITLE = "celestrium deck"
+    COMMANDS = {SystemCommandsProvider, DeckCommands}
     BINDINGS = [Binding("ctrl+q", "quit", "quit", show=False), Binding("f2", "settings", "settings", show=False)]
 
     def __init__(self, start: str = "", obj: str = ""):
@@ -917,24 +1207,60 @@ class Deck(App):
                                       success=P["acc2"]))
         self.apply_theme(self.settings.get("theme", "ink"), refresh=False)
 
+    def get_system_commands(self, screen):
+        """Textual's system commands minus its theme picker: themes come from DeckCommands only."""
+        for c in super().get_system_commands(screen):
+            if c.title != "Theme":
+                yield c
+
     def apply_theme(self, name: str, refresh: bool = True) -> None:
+        """The one way the theme changes (settings, ^p, startup): palette, Textual theme, saved setting, and a
+        repaint of every screen on the stack (text colours are baked into Rich Text, so each screen repaints)."""
         if name not in PALETTES:
             name = "ink"
         self.pal = colours(name)
         self.pal["bg_inv"] = PALETTES[name]["bg"]
         self.theme = f"cel-{name}"
+        if self.settings.get("theme") != name:
+            self.settings["theme"] = name
+            save_settings(self.settings)
         if refresh:
-            for w in self.screen.query(CanvasView):
-                w.redraw()
-            self.notify(f"theme: {name} (open screens re-colour on next refresh)", timeout=3)
+            for scr in self.screen_stack:
+                if hasattr(scr, "repaint"):
+                    try:
+                        scr.repaint()
+                    except Exception:  # noqa: BLE001 - a screen mid-load may not have its data yet
+                        pass
+                for w in scr.query(CanvasView):
+                    w.redraw()
+
+    def go(self, key: str) -> None:
+        screens = {"console": Console, "object": ObjectScreen, "sky": SkyScreen, "gallery": Gallery,
+                   "settings": Settings}
+        if key == "wallpaper":
+            self.make_wallpaper()
+        elif key in screens:
+            self.push_screen(screens[key]())
+
+    def toggle_sound(self) -> None:
+        self.settings["sound"] = not self.settings.get("sound")
+        save_settings(self.settings)
+        self.notify(f"sound {'on' if self.settings['sound'] else 'off'}", timeout=2)
+        if self.settings["sound"]:
+            chime.play("soft")
+        for scr in self.screen_stack:
+            if isinstance(scr, Settings):
+                scr.repaint()
 
     def on_mount(self) -> None:
         if self.start == "object":
             self.push_screen(Menu()); self.push_screen(ObjectScreen(self.obj))
         elif self.start == "console":
             self.push_screen(Menu()); self.push_screen(Console())
-        elif self.start == "sky":
-            self.push_screen(Menu()); self.push_screen(SkyScreen())
+        elif self.start in ("sky", "gallery"):
+            self.push_screen(Menu()); self.go(self.start)
+        elif self.start == "view" and self.obj:
+            self.push_screen(Menu()); self.push_screen(ImageScreen(self.obj))
         elif self.settings.get("splash", True):
             self.push_screen(Splash())
         else:
@@ -946,16 +1272,19 @@ class Deck(App):
     def action_wallpaper(self) -> None:
         self.make_wallpaper()
 
-    def make_wallpaper(self) -> None:
+    def make_wallpaper(self, then=None) -> None:
         self.notify("painting a 3840×2160 wallpaper …", timeout=5)
-        self._wallpaper()
+        self._wallpaper(then)
 
     @work(thread=True, group="wallpaper")
-    def _wallpaper(self) -> None:
+    def _wallpaper(self, then=None) -> None:
         from . import export
         try:
             p = export.wallpaper()
-            self.call_from_thread(self.notify, str(p), title="wallpaper saved", timeout=12)
+            self.call_from_thread(self.notify, str(p), title="wallpaper saved", timeout=8)
+            self.call_from_thread(then or (lambda: self.push_screen(ImageScreen(p))))
+            if self.settings.get("sound"):
+                chime.play("soft")
         except Exception as e:  # noqa: BLE001
             self.call_from_thread(self.notify, f"{type(e).__name__}: {e}", title="wallpaper failed", severity="error")
 

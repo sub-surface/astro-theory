@@ -186,7 +186,7 @@ def run(all_sources: bool = False, now: Optional[float] = None, registry: Option
     seen = set(json.loads(seen_p.read_text())) if seen_p.exists() else set()
     polled = json.loads(poll_p.read_text()) if poll_p.exists() else {}
     srcs = [s for s in (registry if registry is not None else load_registry()) if pollable(s)]
-    kept, status = [], {}
+    kept, unscored, status = [], [], {}
     for s in srcs:
         due = all_sources or now - polled.get(s["id"], 0) >= 3600 * float(s.get("cadence_h", 24))
         if not due:
@@ -205,8 +205,14 @@ def run(all_sources: bool = False, now: Optional[float] = None, registry: Option
             score(it, s.get("programmes"))
             if it.score >= 1:
                 kept.append(it)
+            else:
+                unscored.append(it)
     kept.sort(key=lambda i: -i.score)
     day = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%d")
+    # the wide net: everything that matched no programme, so the deck can browse beyond the scored items
+    with open(state_dir / "unscored.jsonl", "a", encoding="utf-8") as f:
+        for it in unscored:
+            f.write(json.dumps({**it.__dict__, "uid": it.uid, "day": day}) + "\n")
     with open(state_dir / "items.jsonl", "a", encoding="utf-8") as f:
         for it in kept:
             f.write(json.dumps({**it.__dict__, "uid": it.uid, "day": day}) + "\n")

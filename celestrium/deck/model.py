@@ -90,10 +90,12 @@ def detex(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def alerts(days: int = 7, limit: int = 60) -> Dict:
-    f = ALERTS / "items.jsonl"
+def alerts(days: int = 7, limit: int = 60, unscored: bool = False) -> Dict:
+    """Scored items from the last `days` (newest and loudest first); unscored=True adds the wide net."""
     rows = []
-    if f.exists():
+    for f in [ALERTS / "items.jsonl"] + ([ALERTS / "unscored.jsonl"] if unscored else []):
+        if not f.exists():
+            continue
         cut = (datetime.now(timezone.utc).date().toordinal() - days)
         for line in f.read_text(encoding="utf-8").splitlines():
             try:
@@ -108,7 +110,7 @@ def alerts(days: int = 7, limit: int = 60) -> Dict:
                 rows.append(r)
     from celestrium.alerts import ACT
     seen, items = set(), []
-    for r in sorted(rows, key=lambda r: (-r.get("score", 0), r.get("day", "")), reverse=False):
+    for r in sorted(rows, key=lambda r: (r.get("score", 0), r.get("day", "")), reverse=True):   # loudest, newest
         key = r.get("title", "")[:90]
         if key in seen:
             continue
@@ -117,7 +119,7 @@ def alerts(days: int = 7, limit: int = 60) -> Dict:
                       "act": r.get("score", 0) >= ACT, "day": r.get("day", ""), "link": r.get("link", ""),
                       "hits": r.get("hits", {}), "summary": detex((r.get("summary") or "")[:1200])})
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    return {"days": days, "n": len(items), "act": sum(i["act"] for i in items),
+    return {"days": days, "unscored": unscored, "n": len(items), "act": sum(i["act"] for i in items),
             "today": sum(i["day"] == today for i in items), "items": items[:limit]}
 
 

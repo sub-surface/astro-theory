@@ -119,3 +119,37 @@ def test_detex_cleans_feed_titles():
     assert detex(r"Recoils from $2\to3$ Dark Matter") == "Recoils from 2→3 Dark Matter"
     assert detex(r"at $248\pm23$~keV, $2.6\sigma$") == "at 248±23 keV, 2.6σ"
     assert detex("plain") == "plain"
+
+
+def test_halfblock_renders_two_pixels_per_cell(tmp_path):
+    PIL = pytest.importorskip("PIL")
+    from PIL import Image
+    from celestrium.deck.imageview import halfblock
+    im = Image.new("RGB", (4, 4), (255, 0, 0))
+    for x in range(4):
+        for y in range(2, 4):
+            im.putpixel((x, y), (0, 0, 255))
+    p = tmp_path / "t.png"; im.save(p)
+    rows = halfblock(p, 4, 2, fit="cover", enhance=False)
+    assert len(rows) == 2
+    assert rows[0][0][1].startswith("#ff0000 on #ff0000")      # top cell: red over red
+    assert rows[1][0][1].startswith("#0000ff on #0000ff")      # bottom cell: blue over blue
+
+
+def test_menu_keys_are_unique_and_palette_offers_only_deck_themes():
+    from celestrium.deck.app import KEYS, MENU, PALETTES
+    letters = [KEYS.get(k, k[0]) for k, _, _ in MENU]
+    assert len(letters) == len(set(letters))
+    assert set(PALETTES) == {"paper", "ink", "nocturne", "plate", "aurora"}
+
+
+def test_alerts_wide_net_reads_unscored(tmp_path, monkeypatch):
+    import json as _j
+    from datetime import datetime, timezone
+    from celestrium.deck import model
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    (tmp_path / "items.jsonl").write_text(_j.dumps({"title": "scored", "score": 2, "day": day}) + "\n")
+    (tmp_path / "unscored.jsonl").write_text(_j.dumps({"title": "quiet", "score": 0, "day": day}) + "\n")
+    monkeypatch.setattr(model, "ALERTS", tmp_path)
+    assert [i["title"] for i in model.alerts(7)["items"]] == ["scored"]
+    assert [i["title"] for i in model.alerts(7, unscored=True)["items"]] == ["scored", "quiet"]
