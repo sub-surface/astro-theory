@@ -153,3 +153,15 @@ def test_alerts_wide_net_reads_unscored(tmp_path, monkeypatch):
     monkeypatch.setattr(model, "ALERTS", tmp_path)
     assert [i["title"] for i in model.alerts(7)["items"]] == ["scored"]
     assert [i["title"] for i in model.alerts(7, unscored=True)["items"]] == ["scored", "quiet"]
+
+
+def test_dither_preview_marks_a_star_and_leaves_sky_blank():
+    import numpy as np
+    from celestrium.deck import imageview
+    from celestrium.deck.export import PALETTES
+    a = np.full((40, 80, 3), 8.0, dtype=np.float32)        # dark sky
+    a[20, 40] = 250                                          # one star
+    rows = imageview.dither(a, 20, 5, PALETTES["ink"])
+    text = "".join(s for row in rows for s, _ in row)
+    marks = [c for c in text if c != " "]
+    assert 1 <= len(marks) <= 3 and all(0x2800 < ord(c) <= 0x28FF for c in marks)
