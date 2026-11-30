@@ -1,7 +1,7 @@
 # P1 · Cosmic dipole (Euclid DR1 line)
 
 **Status**: active; **Euclid DR1-Foundation 2026-11-12** (DR1 slipped from 21 Oct; complete DR1 mid-2027) · **Code**: [`celestrium/dipole/`](../../celestrium/dipole/) · [`scripts/dipole/`](../../scripts/dipole/) · earlier pipeline in [`Archive/2026-06-G-dipole/`](../../Archive/2026-06-G-dipole/ARCHIVE.md)
-**Ledger**: EXP-2026-B, E, I, J, K, L, O, P, W, 01, 05, 07
+**Ledger**: EXP-2026-B, E, I, J, K, L, O, P, W, 01, 05 (re-scoped), 07
 
 ## What stands after the 2026-10-14 audit
 
@@ -32,6 +32,27 @@ What this says:
 Caveats: Gaussian rather than lognormal fields; CatWISE borrows the Quaia n(z) shape, with its amplitude rescaled to the data (r ≈ 2.5–2.9); no stellar-contamination model; the |b| variants are nested, not independent. p_amp = 0.0005 is the 1/2001 floor, so for those rows quote the χ² excess.
 
 **Extension (2026-11-28):** redshift and magnitude slices plus a disjoint split of the two catalogues (in both, CatWISE-only, Quaia-only), with Gaia membership selection modelled. The excess sits only in subsets with excess residual large-scale power. The cleanest set, doubly confirmed quasars with r ≈ 1.3, gives about 2× kinematic at 1.5–2.6σ. Write-up: [`docs/notes/quasar-dipole-systematics.md`](../notes/quasar-dipole-systematics.md).
+
+## Zone of Avoidance (EXP-2026-05, re-scoped 2026-11-30)
+
+Every dipole measurement masks the Galactic plane, |b| < 20–30°, because optical and even mid-IR quasar selection fails there: dust reddens, stars crowd. X-rays above 2 keV and the WISE bands both go through most of the dust. The published eRASS1 counterpart work stops where the Legacy Survey coverage stops, short of the plane. So the plane is where nobody has looked with this pair.
+
+**Question.** In the eRASS1 half of the sky (l > 180°), how far into the plane does an X-ray-selected AGN sample, confirmed by a CatWISE counterpart, keep the same surface density it has at high latitude?
+
+**Why it is hard.** CatWISE holds about 8 × 10⁴ sources per deg² at b = 0 against about 28 eRASS1 sources per deg². With eRASS1 positional errors of a few arcsec, chance coincidences dominate a naive match. The false-match rate is therefore measured, not modelled: we re-run the match against the eRASS1 positions shifted by 1–3 arcmin, many times.
+
+**Plan.**
+1. Pull eRASS1 Main (DET_LIKE > 6, EXT = 0) and the CatWISE sources within 3σ of each X-ray position for |b| < 30° and a control strip at 40° < |b| < 60°.
+2. Match by likelihood ratio, using positional error, W1 magnitude prior and W1 − W2 colour.
+3. Veto stars by Gaia parallax over error > 5 (DR4 from 2 Dec, else DR3).
+4. Count AGN, meaning reliable matches with W1 − W2 ≥ 0.5, per deg² in |b| bins and in E(B−V) bins. Normalise by the eRASS1 exposure so the scan pattern is not mistaken for structure.
+
+**Gates, fixed now.**
+- **Z1, match purity.** The shifted-position false-match fraction must be < 0.2 at |b| < 10° after the reliability cut. Otherwise the plane is unusable at eRASS1 depth, and that is the result.
+- **Z2, uniformity.** The verdict is the lowest |b| at which the exposure-corrected AGN density agrees with the high-latitude control within 10 %, with errors from 200 bootstrap resamplings of sky patches.
+- **Z3, no imprinted structure.** The density must not correlate with CatWISE source density at fixed |b|, |ρ| < 0.1. Crowding that leaks into the counts would otherwise imprint the Galaxy on the dipole.
+
+**Milestones.** Data in hand by **7 December 2026**; result and ledger entry by **14 December 2026**. Both are on the observing calendar.
 
 ## Rerun queue
 

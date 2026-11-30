@@ -493,7 +493,7 @@
    "test": "Passes if T CrB erupts by 2026-11-30.",
    "source": "ATel 17784",
    "project": "EXP-2026-Y",
-   "status": "open",
+   "status": "failed",
    "outcome": "Failed (scored 2026-11-30): no T CrB eruption by the window's close. No report in the ATel, GCN or arXiv watchers."
   },
   {
@@ -508,7 +508,7 @@
    "test": "Passes if RS Oph erupts by 2026-11-30.",
    "source": "Iijima 2025",
    "project": "EXP-2026-Y",
-   "status": "open",
+   "status": "failed",
    "outcome": "Failed (scored 2026-11-30): no RS Oph outburst reported in Oct–Nov 2026 (ATel, GCN, arXiv watchers)."
   },
   {
@@ -573,18 +573,33 @@
   },
   {
    "group": "our own targets",
-   "id": "exp-05-zoa",
-   "start": "2026-12-01",
+   "id": "exp-05-zoa-data",
+   "start": "2026-12-07",
    "end": null,
    "kind": "deadline",
    "target": "eROSITA + CatWISE",
-   "title": "EXP-2026-05 Zone-of-Avoidance fusion target date",
-   "check": "docs/ledger.md",
-   "test": "",
+   "title": "EXP-2026-05 milestone: eRASS1 + CatWISE + Gaia pulled for |b| < 30 and the control strip",
+   "check": "docs/programmes/dipole.md#zone-of-avoidance-exp-2026-05-re-scoped-2026-11-30",
+   "test": "data in hand",
    "source": "",
    "project": "EXP-2026-05",
    "status": "open",
    "outcome": ""
+  },
+  {
+   "group": "our own targets",
+   "id": "exp-05-zoa",
+   "start": "2026-12-14",
+   "end": null,
+   "kind": "deadline",
+   "target": "eROSITA + CatWISE",
+   "title": "EXP-2026-05 Zone of Avoidance: X-ray + mid-IR AGN density vs |b| (result)",
+   "check": "docs/programmes/dipole.md#zone-of-avoidance-exp-2026-05-re-scoped-2026-11-30",
+   "test": "Z1 false matches < 0.2 at |b| < 10; Z2 lowest uniform |b|; Z3 |rho| < 0.1 vs CatWISE density",
+   "source": "",
+   "project": "EXP-2026-05",
+   "status": "open",
+   "outcome": "Re-dated 2026-11-30 from 1 Dec (re-scoped; was never started)."
   },
   {
    "group": "sky events",
