@@ -128,7 +128,12 @@ def alerts(days: int = 7, limit: int = 60, unscored: bool = False) -> Dict:
 
 
 def calendar(horizon_days: int = 400) -> Dict:
-    ev = json.loads(WATCHLIST.read_text(encoding="utf-8")) if WATCHLIST.exists() else {}
+    ev = None
+    if REPO is None:                                  # installed: the feed's copy of the calendar is the freshest
+        from . import feed
+        ev = feed.get().get("events")
+    if ev is None:
+        ev = json.loads(WATCHLIST.read_text(encoding="utf-8")) if WATCHLIST.exists() else {}
     ev = ev.get("events", ev) if isinstance(ev, dict) else ev
     today = datetime.now(timezone.utc).date()
     out = []
@@ -181,21 +186,36 @@ def tcrb() -> Dict:
     return out
 
 
+def ledger_counts(path: Path) -> Dict[str, int]:
+    """Experiments per status, one per ledger row (the same parsing as site/scripts/sync.mjs, so the deck, the
+    snapshot and the site agree). A status word mentioned in an audit note does not count."""
+    if not path.exists():
+        return {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        head = next(i for i, l in enumerate(lines) if l.startswith("| ID | Title & Focus |"))
+    except StopIteration:
+        return {}
+    cols = [c.strip() for c in lines[head].split("|")[1:-1]]
+    col = next(i for i, c in enumerate(cols) if c.startswith("Status"))
+    statuses = []
+    for l in lines[head + 2:]:
+        if not l.startswith("| **EXP-"):
+            break
+        c = l.split(" | ")
+        m = re.search(r"\*\*([^*]+)\*\*", c[col]) if col < len(c) else None
+        statuses.append((m.group(1) if m else (c[col] if col < len(c) else "")).strip().upper())
+    return {k.lower(): sum(k in s for s in statuses) for k in ("SOUND", "NEEDS RERUN", "SYNTHETIC ONLY", "PLANNED", "WITHDRAWN")}
+
+
 def repo() -> Dict:
-    if REPO is None:                                  # installed: the snapshot's feed (what the site publishes)
-        try:
-            f = json.loads((ROOT / "feed.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            f = {}
-        return {"commit": f.get("commit", ""), "dirty": 0, "unpushed": 0, "ledger": f.get("ledger", {}),
+    if REPO is None:                                  # installed: the site's feed (or the bundled snapshot)
+        from . import feed
+        f = feed.get()
+        return {"feed_from": f.get("_from"), "commit": f.get("commit", ""), "dirty": 0, "unpushed": 0, "ledger": f.get("ledger", {}),
                 "notes": f.get("notes", 0), "watch": f.get("watch", 0), "latest_watch": f.get("latest_watch"),
                 "snapshot_utc": f.get("generated_utc"), "site": f.get("site")}
-    led = {}
-    lp = ROOT / "docs" / "ledger.md"
-    if lp.exists():
-        txt = lp.read_text(encoding="utf-8")
-        for k in ("SOUND", "NEEDS RERUN", "SYNTHETIC ONLY", "PLANNED", "WITHDRAWN"):
-            led[k.lower()] = len(re.findall(rf"\*\*{k}", txt))
+    led = ledger_counts(ROOT / "docs" / "ledger.md")
     return {"commit": _git("rev-parse", "--short", "HEAD"),
             "dirty": len([l for l in _git("status", "--porcelain", "--untracked-files=no").splitlines() if l]),
             "unpushed": len(_git("log", "@{u}..", "--oneline").splitlines()),

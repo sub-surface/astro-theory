@@ -23,9 +23,10 @@ SITE = "https://astro.subsurfaces.net"
 
 
 def feed() -> dict:
-    led = (ROOT / "docs" / "ledger.md").read_text(encoding="utf-8")
-    counts = {k.lower(): len(re.findall(rf"\*\*{k}", led))
-              for k in ("SOUND", "NEEDS RERUN", "SYNTHETIC ONLY", "PLANNED", "WITHDRAWN")}
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from celestrium.deck.model import ledger_counts   # one parser for deck, snapshot (and sync.mjs mirrors it)
+    counts = ledger_counts(ROOT / "docs" / "ledger.md")
     watch = sorted((ROOT / "docs" / "watch").glob("*.md"))
     latest = None
     if watch:
@@ -33,7 +34,8 @@ def feed() -> dict:
         title = p.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
         latest = {"title": title, "url": f"{SITE}/watch/{p.stem}/"}
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "site": SITE,
+    events = json.loads((ROOT / "celestrium" / "watchlist.json").read_text(encoding="utf-8"))["events"]
+    return {"schema": 1, "events": events, "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "site": SITE,
             "commit": commit, "ledger": counts,
             "notes": len(list((ROOT / "docs" / "notes").glob("*.md"))), "watch": len(watch), "latest_watch": latest}
 

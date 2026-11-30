@@ -68,3 +68,39 @@ def test_lowpass_matches_scipy():
     assert np.max(np.abs(chime._lowpass(x, 3500) - ref)) < 1e-6
     h = np.random.default_rng(2).standard_normal(300)
     assert np.allclose(chime._fftconv(x, h), signal.fftconvolve(x, h))
+
+
+def test_feed_fallback_chain(tmp_path, monkeypatch):
+    import json, os, time
+    from celestrium.deck import feed
+    snap = tmp_path / "snap"; snap.mkdir()
+    (snap / "feed.json").write_text(json.dumps({"schema": 1, "ledger": {"sound": 1}}))
+    monkeypatch.setattr(feed, "REPO", None)
+    monkeypatch.setattr(feed, "ROOT", snap)
+    monkeypatch.setattr(feed, "LOCAL", tmp_path / "cache" / "feed.json")
+
+    def offline():
+        raise OSError("offline")
+    assert feed.get(fetch=offline)["_from"] == "snapshot"
+    d = feed.get(fetch=lambda: {"schema": 1, "ledger": {"sound": 2}})
+    assert d["_from"] == "network" and d["ledger"]["sound"] == 2
+    assert feed.get(fetch=offline)["_from"] == "cache"            # young cache: no network at all
+    old = time.time() - feed.TTL_S - 10
+    os.utime(feed.LOCAL, (old, old))
+    assert feed.get(fetch=offline)["_from"] == "stale"            # old cache beats the snapshot when offline
+    assert feed.get(fetch=lambda: {"schema": 99})["_from"] == "stale"   # unknown schema is not trusted
+
+
+def test_feed_unused_in_repo_mode():
+    from celestrium.deck import feed
+    assert feed.get(fetch=lambda: 1 / 0) == {}
+
+
+def test_ledger_counts_one_per_row(tmp_path):
+    from celestrium.deck.model import ledger_counts
+    p = tmp_path / "ledger.md"
+    p.write_text("| ID | Title & Focus | Status | Audit note |\n|---|---|---|---|\n"
+                 "| **EXP-2026-A** | x | **SOUND** | was **NEEDS RERUN** before |\n"
+                 "| **EXP-2026-B** | y | **PLANNED** | |\n\nlater **SOUND** mention\n", encoding="utf-8")
+    c = ledger_counts(p)
+    assert c["sound"] == 1 and c["planned"] == 1 and c["needs rerun"] == 0

@@ -263,7 +263,24 @@ write('changes.json', changes);
 write('figures.json', figures);
 write('notes.json', notes);
 write('watch.json', watch);
-const kb = Object.values(figures).reduce((a, f) => a + f.web_bytes, 0) / 1024;
+
+// The installed deck's live feed (celestrium-deck refreshes from it; its bundled snapshot has the same shape, built by
+// scripts/infra/deck_snapshot.py). Only what this site already shows: ledger counts, calendar, latest watch post.
+{
+  const SITE_URL = 'https://astro.subsurfaces.net';
+  const count = (k) => ledgerRows.filter((r) => r.status.toUpperCase().includes(k)).length;
+  const latest = watch.length ? { title: watch[0].title, url: `${SITE_URL}/watch/${watch[0].slug}/` } : null;
+  const feed = {
+    schema: 1, generated_utc: new Date().toISOString().replace(/\.\d+Z$/, '+00:00'), site: SITE_URL,
+    commit: (process.env.WORKERS_CI_COMMIT_SHA || git('rev-parse', 'HEAD')).trim().slice(0, 7),
+    ledger: { sound: count('SOUND'), 'needs rerun': count('NEEDS RERUN'), 'synthetic only': count('SYNTHETIC ONLY'),
+              planned: count('PLANNED'), withdrawn: count('WITHDRAWN') },
+    notes: notes.length, watch: watch.length, latest_watch: latest, events: cal,
+  };
+  fs.mkdirSync(path.join(PUB, 'deck'), { recursive: true });
+  fs.writeFileSync(path.join(PUB, 'deck', 'feed.json'), JSON.stringify(feed));
+}
+const kb =Object.values(figures).reduce((a, f) => a + f.web_bytes, 0) / 1024;
 console.log(`[sync] ${notes.length} notes, ${watch.length} watch posts, ledger ${ledgerRows.length} rows, ${programmes.length} programmes, ${cal.length} calendar events, ` +
             `${changes.length} changes, ${Object.keys(figures).length} figures (${kb.toFixed(0)} kB web)`);
 if (unresolved.length) {
