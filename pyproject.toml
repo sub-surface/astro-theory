@@ -33,7 +33,7 @@ dev = [
 ]
 
 [project.scripts]
-celestrium = "celestrium.hub:app"
+celestrium = "celestrium.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -1,0 +1,85 @@
+{
+ "method": "Is the Gaia DR3 astrometric excess (RUWE) of the symbiotic recurrent novae their orbit?",
+ "sigma_AL_assumed_mas": [
+  0.1,
+  0.3
+ ],
+ "systems": {
+  "T CrB": {
+   "P_d": 227.57,
+   "masses": [
+    1.35,
+    0.93
+   ],
+   "incl_range_deg": [
+    55,
+    67
+   ],
+   "parallax_mas": [
+    1.092,
+    0.0275
+   ],
+   "ruwe": 1.639,
+   "G": 8.72,
+   "beta_range": [
+    0.0,
+    0.2
+   ],
+   "a_AU": 0.9601257976839779,
+   "B": 0.5921052631578947,
+   "alpha_mas": [
+    0.41110565339359123,
+    0.6207971276077721
+   ],
+   "rms_along_scan_mas": [
+    0.22068667023301838,
+    0.35783313058142213
+   ],
+   "excess_from_ruwe_mas": [
+    0.12985842290741098,
+    0.38957526872223297
+   ],
+   "overlap": true,
+   "regime": "inside baseline, away from 1 yr",
+   "dr4_prediction": "orbital photocentre at P=227.57 d with semi-major axis 0.41-0.62 mas"
+  },
+  "RS Oph": {
+   "P_d": 453.6,
+   "masses": [
+    1.35,
+    0.68
+   ],
+   "incl_range_deg": [
+    40,
+    60
+   ],
+   "parallax_mas": [
+    0.3732,
+    0.0228
+   ],
+   "ruwe": 1.286,
+   "G": 10.43,
+   "beta_range": [
+    0.1,
+    0.3
+   ],
+   "a_AU": 1.4629199422002312,
+   "B": 0.6650246305418719,
+   "alpha_mas": [
+    0.19928947601969582,
+    0.3084818205055211
+   ],
+   "rms_along_scan_mas": [
+    0.11140620389508853,
+    0.19429605014438886
+   ],
+   "excess_from_ruwe_mas": [
+    0.08085765269904885,
+    0.24257295809714652
+   ],
+   "overlap": true,
+   "regime": "near 1 yr: partly absorbed by parallax",
+   "dr4_prediction": "orbital photocentre at P=453.6 d with semi-major axis 0.20-0.31 mas"
+  }
+ }
+}

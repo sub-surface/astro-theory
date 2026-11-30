@@ -6,7 +6,7 @@
 
 Gaia DR4 publishes, for the first time, every epoch measurement from 66 months of the mission: individual radial velocities, epoch photometry and epoch XP spectra for every source. We fix two sets of predictions before the release so that the data can prove them wrong. This page is committed on 30 November 2026; the git history dates it. Changes made after the data arrive will be logged as amendments with reasons, never edited in place.
 
-## 1. T Coronae Borealis: three blind predictions
+## 1. T Coronae Borealis: four blind predictions
 
 T CrB is a recurrent nova whose red giant orbits a white dwarf of about 1.35 M☉ every 227.6 days. Its orbit has been measured from the ground, but never from one instrument with uniform sampling over five years. DR4's epoch radial velocities make that possible.
 
@@ -19,6 +19,16 @@ T CrB is a recurrent nova whose red giant orbits a white dwarf of about 1.35 M�
 The circular-orbit fit marginalises over a jitter term set so that χ²/dof = 1, and its uncertainties come from 4,000 Monte Carlo resamplings. Two further checks were tested on DR3 data and are therefore not blind: the G-band ellipsoidal amplitude (0.105 mag) and the bluing of BP−RP through the 2015 onset of the super-active phase (−0.32 ± 0.03 mag/yr). DR4 extends both to 2020.
 
 Code: [`scripts/novae/tcrb_gaia_dr4.py`](../../scripts/novae/tcrb_gaia_dr4.py), [`celestrium/novae/orbit.py`](../../celestrium/novae/orbit.py).
+
+### Addendum, 30 November: a fourth prediction, from the astrometry
+
+Added before the release; P1–P3 are unchanged. T CrB's DR3 astrometry is noisier than a single star's (RUWE 1.64), and DR3 published no orbital solution for it. The orbit alone can explain the excess. With a = 0.96 AU and the giant carrying the light, the photocentre should move by α = 0.41–0.62 mas at ϖ = 1.092 mas. The range spans hot-component light fractions 0–0.2 and i = 55–67°. That predicts 0.22–0.36 mas rms along the scan. RUWE implies 0.13–0.39 mas, if the per-transit precision for a G = 8.7 star is 0.10–0.30 mas (an assumed band). The two overlap. Convective jitter of the giant's photocentre is not modelled, so this is a consistency check, not a detection.
+
+| | Prediction | Refuted if |
+|---|---|---|
+| **P4** | DR4 epoch astrometry shows a photocentre orbit at the spectroscopic period with semi-major axis 0.41–0.62 mas | No periodic signal at 227.5 d above the noise, or α outside the band at > 3σ: the hot component contributes more light than assumed, or the mass ratio is wrong |
+
+If P4 holds, the shape of the astrometric ellipse gives the inclination independently of the light-curve models, and with K from P1 it gives the two masses. That is the measurement the eruption-timing arguments have been missing. Code and numbers: [`scripts/novae/rn_astrometric_wobble.py`](../../scripts/novae/rn_astrometric_wobble.py), `docs/results/p2_rn_astrometric_wobble.json`. RS Oph is consistent in the same way, but its 454-day period is close enough to a year that the parallax fit absorbs part of the signal, so it carries no prediction.
 
 ## 2. How many T CrB analogues are there? (EXP-2026-08)
 
