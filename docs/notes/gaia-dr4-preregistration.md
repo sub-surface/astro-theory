@@ -1,0 +1,53 @@
+# Gaia DR4: predictions fixed before the data
+
+**Date**: 2026-11-30
+**Programme**: P2 · accreting white dwarfs and recurrent novae
+**Verdict**: pre-registered; scored after the 2 December 2026 release
+
+Gaia DR4 publishes, for the first time, every epoch measurement from 66 months of the mission: individual radial velocities, epoch photometry and epoch XP spectra for every source. We fix two sets of predictions before the release so that the data can prove them wrong. This page is committed on 30 November 2026; the git history dates it. Changes made after the data arrive will be logged as amendments with reasons, never edited in place.
+
+## 1. T Coronae Borealis: three blind predictions
+
+T CrB is a recurrent nova whose red giant orbits a white dwarf of about 1.35 M☉ every 227.6 days. Its orbit has been measured from the ground, but never from one instrument with uniform sampling over five years. DR4's epoch radial velocities make that possible.
+
+| | Prediction | Basis | Refuted if |
+|---|---|---|---|
+| **P1** | Giant's RV semi-amplitude K = 23.8 ± 1.5 km/s at fixed P = 227.5528 d | M_WD 1.35, M_giant 0.93 M☉, i = 61° | \|K − 23.8\| > 3σ: the adopted masses or inclination are wrong |
+| **P2** | The RV inferior conjunction coincides with the ellipsoidal light-curve minimum (JD 2461061.17 + n × 227.6) to within 0.05 in phase, modulo 0.5 | Geometry: ellipsoidal minima occur at conjunctions | Offset > 0.05: irradiation or a hot spot distorts the photometric ephemeris, and our eruption calendar inherits a bias |
+| **P3** | A free-period RV scan peaks in 227.46–227.61 d | Spread of published periods | Outside: the period is changing or the literature is inconsistent |
+
+The circular-orbit fit marginalises over a jitter term set so that χ²/dof = 1, and its uncertainties come from 4,000 Monte Carlo resamplings. Two further checks were tested on DR3 data and are therefore not blind: the G-band ellipsoidal amplitude (0.105 mag) and the bluing of BP−RP through the 2015 onset of the super-active phase (−0.32 ± 0.03 mag/yr). DR4 extends both to 2020.
+
+Code: [`scripts/novae/tcrb_gaia_dr4.py`](../../scripts/novae/tcrb_gaia_dr4.py), [`celestrium/novae/orbit.py`](../../celestrium/novae/orbit.py).
+
+## 2. How many T CrB analogues are there? (EXP-2026-08)
+
+**Question.** T CrB and RS Oph are symbiotic recurrent novae: massive white dwarfs fed by red giants. About 300 Galactic symbiotic stars are confirmed, against population estimates of 10³–10⁵. How many unrecognised symbiotics does DR4 reveal, and which ones most resemble T CrB?
+
+**Design.**
+- **Positives:** confirmed Galactic symbiotics (New Online Database of Symbiotic Variables, Merc et al. 2019, as updated).
+- **Negatives:** field red giants matched in G and BP−RP. Symbiotics are about 10⁻⁵ of giants, so label noise is negligible.
+- **Features, intrinsic only:**
+  - XP-spectrum Hα and blue-excess indices;
+  - DR4 epoch-photometry variability (scatter beyond the orbital term, and colour–magnitude slope);
+  - WISE colours, GALEX UV excess, eROSITA eRASS1 X-ray to optical flux;
+  - RUWE.
+  - Missing bands are handled by the evidential (AstroJev) heteroscedastic missing-band model.
+- **Excluded from features:** sky position and Galactic latitude, so the classifier cannot learn the survey footprint.
+- **Hold-out by discovery epoch:** train on symbiotics known before 2010; test on those found since, mostly by Hα surveys. The question is whether the method would have found the recent discoveries.
+- **Error control:** conformal p-values calibrated on held-out negatives, with Benjamini–Hochberg at a false-discovery rate of 0.10. Every candidate carries a posterior interval and an epistemic-vacuity score.
+
+**Gates, fixed now.**
+- **C1, recovery.** Hold-out recall at FDR 0.10 must be ≥ 0.5. If it is below 0.3, the method is refuted and no candidate list is published.
+- **C2, no spatial leak.** Among negatives, the score's rank correlation with |b| must satisfy |ρ| < 0.1.
+- **C3, shuffle null.** With labels permuted, the number of candidates must be consistent with the nominal FDR.
+
+**Predictions.**
+- **Q1:** 30–300 new symbiotic candidates with G < 17 at FDR 0.10. Below 30 means Gaia adds little beyond Hα surveys. Above 300 means either the population is large or C3 is failing.
+- **Q2:** T CrB, RS Oph, V3890 Sgr and V745 Sco all rank in the top 5 % of the known symbiotics on a T CrB-likeness score: Mahalanobis distance to the T CrB/RS Oph centroid in feature space. If any falls outside the top 20 %, the score does not capture what makes a recurrent nova.
+
+**Cost and follow-up.** Under $3 of Modal compute. Spectroscopic confirmation of candidates needs outside telescopes and is not part of this test.
+
+## Scoring
+
+Each prediction will be marked held or refuted on this page, with the numbers, within a week of the release. Results enter the [ledger](../ledger.md) as EXP-2026-08 and under EXP-2026-Y.

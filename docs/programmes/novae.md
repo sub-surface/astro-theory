@@ -2,7 +2,7 @@
 
 **Status**: active · **Lead objects**: T CrB, plus the symbiotic recurrent-nova family (RS Oph, V3890 Sgr, V745 Sco)
 **Code**: [`celestrium/novae/`](../../celestrium/novae/) · [`scripts/novae/`](../../scripts/novae/) · **Data**: `data/tcrb/`, `data/srn/<slug>/`
-**Ledger**: EXP-2026-Y, Z in [`../ledger.md`](../ledger.md) · **Pages**: https://astro.subsurfaces.net/tcrb/, https://astro.subsurfaces.net/v347nor/
+**Ledger**: EXP-2026-Y, Z, 08 in [`../ledger.md`](../ledger.md) · **Pages**: https://astro.subsurfaces.net/tcrb/, https://astro.subsurfaces.net/v347nor/
 **Dated tests**: `python -m celestrium calendar` (entries in [`celestrium/watchlist.py`](../../celestrium/watchlist.py))
 
 ## Question
@@ -55,7 +55,7 @@ calibrated "who's next" list across the Galaxy's symbiotic stars, tested backwar
 
 P4 (G-band ellipsoidal amplitude 0.105 mag) and P5 (BP−RP bluer through 2015, −0.32 ± 0.03 mag/yr) already hold on DR3. They are therefore not blind.
 
-**Proposed:** a T CrB-analogue census using DR4 epoch photometry and XP spectra plus eRASS1/WISE, with a bounded false-discovery rate. No coordinates would be used as features, and the hold-out would be by discovery survey. It must be pre-registered before 2 Dec.
+**EXP-2026-08, pre-registered 2026-11-30:** a T CrB-analogue census on DR4, with hold-out by discovery epoch, BH-FDR 0.10, gates C1–C3 and predictions Q1–Q2. Full design: [`docs/notes/gaia-dr4-preregistration.md`](../notes/gaia-dr4-preregistration.md).
 
 ## EXP-2026-Z · Hidden recurrent novae in a century of Harvard plates (pre-registered 2026-10-14)
 
