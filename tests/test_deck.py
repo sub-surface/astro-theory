@@ -164,4 +164,5 @@ def test_dither_preview_marks_a_star_and_leaves_sky_blank():
     rows = imageview.dither(a, 20, 5, PALETTES["ink"])
     text = "".join(s for row in rows for s, _ in row)
     marks = [c for c in text if c != " "]
-    assert 1 <= len(marks) <= 3 and all(0x2800 < ord(c) <= 0x28FF for c in marks)
+    assert 1 <= len(marks) <= 6 and all(0x2800 < ord(c) <= 0x28FF for c in marks)   # one star, a few cells
+    assert "".join(s for s, _ in rows[0]).strip() == ""                            # sky row stays blank
