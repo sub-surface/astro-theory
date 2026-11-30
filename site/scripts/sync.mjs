@@ -180,7 +180,7 @@ function collect(section) {
   fs.mkdirSync(OUT, { recursive: true });
   for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.md') && x !== 'README.md').sort()) {
     const slug = f.replace(/\.md$/, '');
-    const md = read(path.join(SRC, f));
+    const md = read(path.join(SRC, f)).replace(/\r\n/g, '\n');   // CRLF checkouts: JS '.' stops at a carriage return
     const title = (md.match(/^# (.+)$/m) || [, slug])[1].trim();
     const field = (k) => ((md.match(new RegExp(`^\\*\\*${k}\\*\\*:\\s*(.+)$`, 'm')) || [, ''])[1]).trim();
     const meta = { slug, section, title: plain(title), date: field('Date'), programme: plain(field('Programme')), verdict: plain(field('Verdict')) };
