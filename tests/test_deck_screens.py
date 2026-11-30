@@ -16,8 +16,8 @@ def deck(tmp_path, monkeypatch):
     from astropy.utils import iers
     monkeypatch.setattr(iers.conf, "auto_download", False)
     from PIL import Image
-    from celestrium.deck import app as A, chime, imageview, model
-    monkeypatch.setattr(A, "SETTINGS", tmp_path / "settings.json")
+    from celestrium.deck import app as A, chime, imageview, model, ui
+    monkeypatch.setattr(ui, "SETTINGS", tmp_path / "settings.json")
     monkeypatch.setattr(chime, "play", lambda *a, **k: False)
     exp = tmp_path / "exports"; exp.mkdir()
     Image.new("RGB", (64, 36), (10, 10, 20)).save(exp / "wallpaper-ink-20261130-120000.png")
