@@ -37,7 +37,7 @@ def tomography():
     ax.step([0, 1, 1.5, 2, 2.5, 3.5], kin + [kin[-1]], where="post", color="#c0504d", lw=1.2, label="kinematic expectation")
     ax.set_xlabel("redshift"); ax.set_ylabel("dipole amplitude D"); ax.set_ylim(0, 0.055); ax.set_xlim(0, 3.5)
     ax.axvspan(2.5, 3.5, color="0.92", lw=0)
-    ax.text(2.55, 0.05, "colours cross\nthe stellar locus", fontsize=8, color="0.35", va="top")
+    ax.text(2.55, 0.05, "excess here; not stars\n(DESI: 0.07 % stellar)", fontsize=8, color="0.35", va="top")
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.set_title("The Quaia dipole by redshift: kinematic below z = 2.5", fontsize=10)
     fig.tight_layout(); fig.savefig(FIG / "qd_tomography.png", dpi=160); plt.close(fig)

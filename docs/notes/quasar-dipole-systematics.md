@@ -27,7 +27,7 @@ On the published Secrest et al. sample (Zenodo 8303800, their 292 exclusion regi
 - Quaia G < 20: the dipole is 3.4× kinematic at |b| > 30° but kinematic at |b| > 40° (p = 0.13, 5° from the CMB direction). Its excess lives in the 30–40° latitude band.
 - Quaia G < 20.5: the direction drifts by 80° across cuts, the signature of an inadequate selection function.
 
-**2. In redshift, the Quaia dipole is kinematic except at z ≥ 2.5.** At |b| > 40° the four bins below z = 2.5 lie 0.0–0.9σ from the kinematic expectation. The bin at z ≥ 2.5 shows D = 0.039 ± 0.011, seven times kinematic, with r = 4. That is where quasar colours cross the stellar locus, and a Gaia-selected sample there is most exposed to stellar contamination that tracks Galactic structure.
+**2. In redshift, the Quaia dipole is kinematic except at z ≥ 2.5.** At |b| > 40° the four bins below z = 2.5 lie 0.0–0.9σ from the kinematic expectation. The bin at z ≥ 2.5 shows D = 0.039 ± 0.011, seven times kinematic, with r = 4 (local p = 0.012; 0.06 after five redshift bins). Its cause is not stellar contamination: see the update below.
 
 ![Quaia dipole by redshift](../figures/dipole/qd_tomography.png)
 
@@ -49,6 +49,25 @@ The doubly confirmed quasars are the cleanest sample available: r ≈ 1.3, so no
 
 ![Directions](../figures/dipole/qd_directions.png)
 
+## Update, 30 November: the z ≥ 2.5 excess is not stars
+
+The first version of this note attributed the z ≥ 2.5 excess to stellar contamination. DESI DR1 refutes that. We matched Quaia G < 20 to 6.2 million DESI spectra classified as STAR or QSO, giving 158,891 Quaia objects with a DESI spectrum at |b| > 30°.
+
+| Quaia redshift | with DESI spectrum | spectroscopically a star | wrong redshift (\|Δz\|/(1+z) > 0.2) |
+|---|---|---|---|
+| 0–1.5 | 80,779 | 0.04–0.07 % | 3.4–3.9 % |
+| 1.5–2.5 | 60,589 | 0.07–0.13 % | 4.5–8.3 % |
+| ≥ 2.5 | 17,523 | 0.07 % | 15.1 % |
+| ≥ 2.5, G < 19 | 3,394 | 0 (< 0.11 %, 95 %) | 7.7 % |
+
+DESI's quasar targets are colour-selected, which could hide stellar interlopers. Its bright programme, however, observes stars at G ≲ 19 regardless of colour, and there it finds none.
+
+- **Stars cannot carry the signal.** A contaminant fraction of 0.1 % cannot add 0.03 to the dipole, however anisotropic it is.
+- **Neither can wrong redshifts.** Wrong redshifts are frequent at z ≥ 2.5; the true redshifts are mostly 1.4–2.1. But their rate is the same towards the excess direction (15.9 %) and away from it (15.2 %). Within the DESI footprint, the dipole they could induce is 0.004 ± 0.004.
+- **A mis-scaled selection function is not enough.** Letting the selection map enter each redshift bin with a free power, S^k, the data prefer k = 0.75 at z < 1 and k = 1.25 at z ≥ 2. This is the expected pattern if fainter, higher-redshift quasars are more sensitive to Gaia's scanning depth. Refitting with the preferred k lowers the z ≥ 2.5 dipole only from 0.039 to 0.033.
+
+The z ≥ 2.5 excess therefore remains, at about 2σ after trials, with residual large-scale power four times the clustering expectation, and with no identified cause. This was exploratory, after seeing the data. Script: [`quaia_desi_purity.py`](../../scripts/dipole/quaia_desi_purity.py); numbers: [`p1_quaia_desi_purity.json`](../results/p1_quaia_desi_purity.json).
+
 ## What this means
 
 The data do not support a 4–5σ rejection of the kinematic dipole from these catalogues. They do not support "it is all systematics" either. In the subset where Gaia and WISE agree an object is a quasar, and the map shows no excess large-scale power, the amplitude ratio is about 2.0–2.7 with 1σ uncertainty of about 0.6–0.7. The ratio 1 is excluded at 1.5–2.6σ.
@@ -58,7 +77,7 @@ The anomaly is therefore an open question about a factor of two at modest signif
 **Caveats:**
 - Gaussian, not lognormal, mocks.
 - The CatWISE clustering template borrows Quaia's n(z), so r of about 3 for CatWISE subsets mixes template mismatch with systematics. An r near 30 is unambiguous.
-- No explicit stellar-contamination model.
+- Stellar contamination and redshift errors were measured against DESI only inside its footprint.
 - Quaia spectral indices use approximate Gaia zero points.
 
 ## Reproduce
