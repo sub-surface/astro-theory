@@ -482,13 +482,34 @@ same contract: an export script, a manifest entry with source + tag, and a calen
   - an eye mode;
   - the Solar System's own planets.
 
+**2026-11-30: one engine.** `/sky/` and `/explore/` are merged into a single engine (`site/src/viewer/engine.ts`,
+`gl3d.ts`, `solar.ts`, `orbits.ts`); `/explore/` redirects with its hash, and old links of both kinds still resolve.
+- One camera: stand on Earth and look (tonight's midnight sky is the default view), or orbit anything: the Sun, a
+  planet, a star, a planetary system, our objects. Flights hop logarithmically from au to kpc. Frames: galactic,
+  equatorial, ecliptic (the Solar System opens in the ecliptic).
+- Time: ±1 Myr. Stars move along their measured space velocities (GCNS and Gaia DR3 RVs, 220k stars; without an RV
+  a star moves only across the sky, and its panel says so). Planets come from JPL's approximate elements, drawn
+  1000–3000 AD. Exoplanets move where a transit time fixes the phase. Annual aberration applies when standing on Earth.
+- Light: the same Gaia XP calibration everywhere. The Sun, the planets (true radii, measured albedo, Lambert phase)
+  and host stars with a catalogued radius are resolved discs; camera auto-exposure meters discs and the brightest
+  point source in view.
+- Bright stars: 1,144 stars whose Gaia parallax fails are placed at their Hipparcos (van Leeuwen 2007) distance and
+  flagged; 1,415 remain direction-only. 98 more IAU names are matched by position (404 named). The constellation
+  figures (d3-celestial) are tied to catalogue stars, 743/743 segments, so they come apart when you leave the Sun.
+- A 12-step tour: Earth's sky → Orion from the side → the Solar System → 1 pc → the neighbours → Proxima → TRAPPIST-1
+  → T CrB → the 100 pc bubble → the Plough over ±100 kyr.
+
 **Next layers, in order:** (2) deeper star tiles + the local volume in 3D with Bailer-Jones distance posteriors drawn
 as line-of-sight smears, and the Edenhofer+ 2024 3D dust map rendered as a volume; (3) our objects as places (T CrB
 at its ephemeris with the real light curve, Hen 2-147); (4) the Solar System from JPL elements (2026 ED138); (5)
 Quaia in 3D and the observer-velocity slider (aberration + Doppler boosting = the Ellis–Baldwin dipole made visible);
 (6) epoch slider; (7) live transients (ALeRCE/TNS/ATel).
 
-## Phase 10 — A public deck (proposed 2026-11-30, not started)
+## Phase 10 — A public deck (proposed 2026-11-30; built, paused, unpublished)
+
+**State, 2026-11-30**: steps 1–3 are done (3282915, 8705c89): public mode in `deck/paths.py`, the live feed, the wheel
+and the npm launcher, all built and tested locally. Nothing is published to PyPI or npm; that waits for Leon's go.
+Paused here so the work can go to the sky engine (Phase 9).
 
 **Goal**: anyone can run `npx celestrium` (or `uvx celestrium-deck` / `pipx install celestrium-deck`) and get the
 deck: splash, sky, object lookups, image gallery, plus a read-only view of the live programmes. Both names were

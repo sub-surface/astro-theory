@@ -4,7 +4,7 @@
 // The projection is stereographic (conformal: stars stay round at any field of view); camera space is
 // x right (west), y up (north of the frame), z forward.
 
-const COMMON = `#version 300 es
+export const COMMON = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform mat3 uView;      // world (ICRS) -> camera
