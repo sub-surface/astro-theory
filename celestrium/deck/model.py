@@ -72,6 +72,24 @@ def keys() -> Dict[str, bool]:
             [("ads", "ADS_DEV_KEY"), ("gcn", "GCN_CLIENT_SECRET"), ("lasair", "LASAIR_TOKEN"), ("aavso", "AAVSO_TOKEN")]}
 
 
+_TEX = [(r"\rightarrow", "→"), (r"\to", "→"), (r"\pm", "±"), (r"\sim", "~"), (r"\times", "×"),
+        (r"\gamma", "γ"), (r"\mu", "μ"), (r"\nu", "ν"), (r"\alpha", "α"), (r"\sigma", "σ"),
+        (r"\Lambda", "Λ"), (r"\odot", "⊙"), (r"\lesssim", "≲"), (r"\gtrsim", "≳"), (r"~", " ")]
+
+
+def detex(s: str) -> str:
+    """Light LaTeX clean-up for feed titles and abstracts: common macros to Unicode, drop $ { } and sub/superscript
+    markers. Display only; the stored item keeps the original."""
+    if "$" not in s and "\\" not in s:
+        return s
+    for a, b in _TEX:
+        s = re.sub(re.escape(a) + r"(?![A-Za-z])", b, s)
+    s = re.sub(r"\\(mathrm|rm|textrm|mathit|text|mathbf|bf)\s*", "", s)
+    s = s.replace("$", "").replace("{", "").replace("}", "").replace("~", " ")
+    s = re.sub(r"(?<=\w)[_^](?=\w)", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def alerts(days: int = 7, limit: int = 60) -> Dict:
     f = ALERTS / "items.jsonl"
     rows = []
@@ -95,9 +113,9 @@ def alerts(days: int = 7, limit: int = 60) -> Dict:
         if key in seen:
             continue
         seen.add(key)
-        items.append({"title": r.get("title", ""), "source": r.get("source", ""), "score": r.get("score", 0),
+        items.append({"title": detex(r.get("title", "")), "source": r.get("source", ""), "score": r.get("score", 0),
                       "act": r.get("score", 0) >= ACT, "day": r.get("day", ""), "link": r.get("link", ""),
-                      "hits": r.get("hits", {}), "summary": (r.get("summary") or "")[:1200]})
+                      "hits": r.get("hits", {}), "summary": detex((r.get("summary") or "")[:1200])})
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return {"days": days, "n": len(items), "act": sum(i["act"] for i in items),
             "today": sum(i["day"] == today for i in items), "items": items[:limit]}
@@ -276,6 +294,8 @@ def gaia(ra: float, dec: float, radius_arcsec: float = 3.0) -> Dict:
 
 
 def ztf(ra: float, dec: float, radius_deg: float = 0.0005) -> Dict:
+    if dec < -31:
+        return {"error": "outside the ZTF footprint (Palomar reaches dec ≈ −31°); try Rubin/Lasair or ASAS-SN"}
     import requests
     url = ("https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves"
            f"?POS=CIRCLE+{ra}+{dec}+{radius_deg}&BAD_CATFLAGS_MASK=32768&FORMAT=csv")
@@ -284,7 +304,8 @@ def ztf(ra: float, dec: float, radius_deg: float = 0.0005) -> Dict:
     from astropy.io import ascii
     t = ascii.read(r.text, format="csv")
     if len(t) == 0:
-        return {"error": "no unflagged ZTF photometry within 1.8\" (objects brighter than ~12.5 mag saturate)"}
+        return {"error": "no unflagged ZTF photometry within 1.8\" (sources brighter than ~12.5 mag saturate; "
+                         "fainter ones may sit in a chip gap)"}
     out = {"n": len(t), "bands": {}}
     for f in sorted(set(t["filtercode"])):
         s = t[t["filtercode"] == f]
@@ -340,15 +361,175 @@ def visibility(ra: float, dec: float) -> Dict:
     return sky.altitude_curve(ra, dec)
 
 
-def object_view(name: str) -> Dict:
-    """Everything, sequentially (the TUI runs the same pieces in parallel workers)."""
-    res = _guard(resolve, name)
+# ------------------------------------------------------------------------------------------------- cache
+CACHE = ROOT / "data" / "deck" / "cache"
+TTL_DAYS = {"resolve": 30, "gaia_dr3": 3650, "ztf": 3}      # DR3 never changes; ZTF grows nightly
+
+
+def cached(kind: str, key: str, fn, refresh: bool = False):
+    """Disk cache for archive answers. Errors are never cached, so an outage is retried next time."""
+    import hashlib
+    f = CACHE / kind / (hashlib.sha1(key.encode()).hexdigest()[:16] + ".json")
+    if not refresh and f.exists() and time.time() - f.stat().st_mtime < TTL_DAYS.get(kind, 1) * 86400:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            d["_cached"] = True
+            return d
+        except ValueError:
+            pass
+    d = _guard(fn)
+    if isinstance(d, dict) and "error" not in d:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(d, default=str), encoding="utf-8")
+    return d
+
+
+PARTS = ("resolve", "gaia", "ztf", "visibility", "context")
+
+
+def object_view(name: str, parts=PARTS, refresh: bool = False) -> Dict:
+    """Resolve, then fetch the other parts concurrently (archive calls are I/O-bound). Cached per object."""
+    from concurrent.futures import ThreadPoolExecutor
+    res = cached("resolve", name.strip().lower(), lambda: resolve(name), refresh)
     out = {"view": "object", "query": name, "resolve": res}
     if "error" in res:
         return out
     ra, dec = res["ra"], res["dec"]
-    out["gaia"] = _guard(gaia, ra, dec)
-    out["ztf"] = _guard(ztf, ra, dec)
-    out["visibility"] = _guard(visibility, ra, dec)
-    out["context"] = _guard(context, res["name"], ra, dec)
+    key = f"{ra:.6f},{dec:.6f}"
+    jobs = {"gaia": lambda: cached("gaia_dr3", key, lambda: gaia(ra, dec), refresh),
+            "ztf": lambda: cached("ztf", key, lambda: ztf(ra, dec), refresh),
+            "visibility": lambda: _guard(visibility, ra, dec),
+            "context": lambda: _guard(context, res["name"], ra, dec)}
+    want = [p for p in parts if p in jobs]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {p: ex.submit(jobs[p]) for p in want}
+        for p in want:
+            out[p] = futs[p].result()
     return out
+
+
+def table(names: List[str], parts=("resolve", "gaia"), workers: int = 6) -> Dict:
+    """Many objects, one flat row each: the survey verb. Values keep their errors as separate columns."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        views = list(ex.map(lambda n: object_view(n, parts), names))
+    rows = []
+    for v in views:
+        r, g = v.get("resolve", {}), v.get("gaia", {}) or {}
+        row = {"query": v["query"], "name": r.get("name"), "ra": r.get("ra"), "dec": r.get("dec"),
+               "l": r.get("l"), "b": r.get("b"), "otype": r.get("otype"), "error": r.get("error") or g.get("error")}
+        for k in ("source_id", "phot_g_mean_mag", "bp_rp", "parallax", "parallax_error", "pmra", "pmra_error",
+                  "pmdec", "pmdec_error", "ruwe", "radial_velocity", "radial_velocity_error", "phot_variable_flag"):
+            row[k] = g.get(k)
+        if "ztf" in v:
+            z = v["ztf"]
+            row["ztf_n"] = z.get("n"); row["ztf_median_mag"] = z.get("median_mag")
+        if "visibility" in v:
+            row["max_alt_dark"] = (v["visibility"] or {}).get("max_alt_dark")
+        rows.append(row)
+    return {"view": "table", "n": len(rows), "columns": list(rows[0]) if rows else [], "rows": rows}
+
+
+def tonight(min_alt: float = 30.0, cls: Optional[str] = None, limit: int = 40) -> Dict:
+    """Which programme targets are up in the dark tonight from the .env site: hours above min_alt while the Sun is
+    below -18 deg, peak altitude, and Moon separation. Vectorised over all ~1,300 targets."""
+    import numpy as np
+    import astropy.units as u
+    from astropy.coordinates import AltAz, get_body, get_sun
+    from astropy.time import Time
+    from . import sky
+    s = sky.site()
+    if s is None:
+        return {"error": "no observing site in .env (OBS_LAT, OBS_LON)"}
+    rows = []
+    with open(TARGETS, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                rows.append((r["name"], float(r["ra"]), float(r["dec"]), r["cls"], r.get("porb_d", ""),
+                             r.get("known_eruptions", "")))
+            except ValueError:
+                continue
+    if cls:
+        rows = [r for r in rows if r[3] == cls]
+    curve = sky.altitude_curve(0.0, 0.0, s, step_min=15)       # reuse its noon-to-morning grid and Sun
+    start = datetime.strptime(curve["start_utc"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    grid = Time(start) + np.array(curve["hours"]) * u.hour
+    dark = np.array(curve["sun_alt"]) < -18
+    if not dark.any():
+        return {"error": "no astronomical darkness tonight at this site", "site": s.name}
+    lst = grid[dark].sidereal_time("apparent", longitude=s.lon * u.deg).deg
+    ra = np.radians([r[1] for r in rows])[:, None]; dec = np.radians([r[2] for r in rows])[:, None]
+    lat = math.radians(s.lat)
+    H = np.radians(lst)[None, :] - ra
+    alt = np.degrees(np.arcsin(np.sin(lat) * np.sin(dec) + np.cos(lat) * np.cos(dec) * np.cos(H)))
+    step_h = 0.25
+    hours_up = (alt > min_alt).sum(axis=1) * step_h
+    peak = alt.max(axis=1)
+    mid = grid[dark][len(lst) // 2]
+    moon = get_body("moon", mid)
+    from astropy.coordinates import SkyCoord
+    tc = SkyCoord([r[1] for r in rows] * u.deg, [r[2] for r in rows] * u.deg)
+    msep = tc.separation(SkyCoord(moon.ra, moon.dec)).deg
+    order = np.argsort(-(hours_up + peak / 90))
+    out = []
+    for i in order:
+        if hours_up[i] <= 0:
+            break
+        n, r_, d_, c_, p_, e_ = rows[i]
+        out.append({"name": n, "cls": c_, "ra": r_, "dec": d_, "hours_up": float(hours_up[i]),
+                    "peak_alt": round(float(peak[i]), 1), "moon_sep": round(float(msep[i]), 1),
+                    "porb_d": p_ or None, "eruptions": len([x for x in e_.split(";") if x])})
+    t_dark = grid[dark]
+    return {"view": "tonight", "site": s.name, "min_alt": min_alt,
+            "dark_utc": [t_dark[0].datetime.strftime("%H:%M"), t_dark[-1].datetime.strftime("%H:%M")],
+            "n_up": len(out), "n_targets": len(rows), "targets": out[:limit]}
+
+
+def sky_at(when: Optional[datetime] = None, min_alt: float = 0.0) -> Dict:
+    """Alt/az of every programme target, the Sun, the Moon and the two dipole directions at `when` for the .env
+    site: the data behind the planisphere. Azimuth from north through east."""
+    import numpy as np
+    import astropy.units as u
+    from astropy.coordinates import AltAz, SkyCoord, get_body, get_sun
+    from astropy.time import Time
+    from . import sky
+    s = sky.site()
+    if s is None:
+        return {"error": "no observing site in .env"}
+    when = when or datetime.now(timezone.utc)
+    t = Time(when)
+    lst = float(t.sidereal_time("apparent", longitude=s.lon * u.deg).deg)
+    lat = math.radians(s.lat)
+
+    def altaz(ra, dec):
+        ra = np.radians(np.atleast_1d(ra)); dec = np.radians(np.atleast_1d(dec))
+        H = math.radians(lst) - ra
+        alt = np.arcsin(np.sin(lat) * np.sin(dec) + np.cos(lat) * np.cos(dec) * np.cos(H))
+        az = np.arctan2(-np.sin(H) * np.cos(dec), np.cos(lat) * np.sin(dec) - np.sin(lat) * np.cos(dec) * np.cos(H))
+        return np.degrees(alt), np.degrees(az) % 360
+
+    names, ra, dec, cls = [], [], [], []
+    with open(TARGETS, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                ra.append(float(r["ra"])); dec.append(float(r["dec"])); names.append(r["name"]); cls.append(r["cls"])
+            except ValueError:
+                continue
+    alt, az = altaz(ra, dec)
+    targets = [{"name": n, "cls": c, "alt": round(float(a), 2), "az": round(float(z), 2)}
+               for n, c, a, z in zip(names, cls, alt, az) if a > min_alt]
+    fr = AltAz(obstime=t, location=sky._loc(s))
+    sun = get_sun(t).transform_to(fr); moon = get_body("moon", t, sky._loc(s)).transform_to(fr)
+    dirs = []
+    for nm, l, b in (("CMB dipole", 264.021, 48.253), ("CatWISE dipole", 238.2, 28.8)):
+        c = SkyCoord(l * u.deg, b * u.deg, frame="galactic").icrs
+        a, z = altaz(c.ra.deg, c.dec.deg)
+        dirs.append({"name": nm, "alt": round(float(a[0]), 1), "az": round(float(z[0]), 1)})
+    gp = SkyCoord(np.arange(0, 360, 2.0) * u.deg, np.zeros(180) * u.deg, frame="galactic").icrs
+    ga, gz = altaz(gp.ra.deg, gp.dec.deg)
+    plane = [[round(float(a), 1), round(float(z), 1)] for a, z in zip(ga, gz) if a > -2]
+    return {"view": "sky", "utc": when.strftime("%Y-%m-%d %H:%M"), "site": s.name, "galactic_plane": plane,
+            "lst": f"{int(lst / 15):02d}:{int((lst / 15) % 1 * 60):02d}",
+            "sun": {"alt": round(float(sun.alt.deg), 1), "az": round(float(sun.az.deg), 1)},
+            "moon": {"alt": round(float(moon.alt.deg), 1), "az": round(float(moon.az.deg), 1)},
+            "directions": dirs, "n_up": len(targets), "targets": targets}

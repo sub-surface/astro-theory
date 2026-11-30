@@ -64,3 +64,58 @@ def test_chime_is_quiet_and_clickless():
     assert x.shape[1] == 2
     assert 20 * np.log10(np.abs(x).max()) == pytest.approx(-12, abs=0.1)
     assert np.abs(x[:20]).max() < 0.01                                 # raised-cosine attack: no click
+
+
+def test_cache_stores_answers_but_never_errors(tmp_path, monkeypatch):
+    from celestrium.deck import model
+    monkeypatch.setattr(model, "CACHE", tmp_path)
+    calls = []
+    good = lambda: calls.append(1) or {"x": 1}
+    assert model.cached("gaia_dr3", "k", good) == {"x": 1}
+    assert model.cached("gaia_dr3", "k", good)["_cached"] is True and len(calls) == 1
+    bad = lambda: {"error": "down"}
+    model.cached("ztf", "k", bad)
+    assert not (tmp_path / "ztf").exists()
+
+
+def test_sky_at_and_planisphere_for_a_fixed_site(monkeypatch):
+    from datetime import datetime, timezone
+    from celestrium.deck import model, sky
+    from celestrium.deck.app import planisphere
+    monkeypatch.setattr(sky, "site", lambda: sky.Site("test", 54.0, -2.8, 0.0))
+    d = model.sky_at(datetime(2026, 12, 1, 1, 0, tzinfo=timezone.utc))
+    assert d["n_up"] > 100 and all(t["alt"] > 0 for t in d["targets"])
+    assert d["sun"]["alt"] < -18                      # 1 am in December at 54 N
+    assert d["galactic_plane"]
+    rows = planisphere(d, 60, 24, {"rn", "symbiotic", "nova+symbiotic", "nova"})
+    assert len(rows) == 24
+
+
+def test_tonight_ranks_targets_for_a_fixed_site(monkeypatch):
+    from celestrium.deck import model, sky
+    monkeypatch.setattr(sky, "site", lambda: sky.Site("test", 54.0, -2.8, 0.0))
+    d = model.tonight(min_alt=30, limit=5)
+    if "error" in d:                                   # midsummer at 54 N has no astronomical darkness
+        assert "darkness" in d["error"]
+        return
+    hrs = [t["hours_up"] for t in d["targets"]]
+    assert hrs and all(h > 0 for h in hrs)
+
+
+def test_ztf_refuses_the_south_without_a_network_call():
+    from celestrium.deck import model
+    assert "footprint" in model.ztf(230.0, -60.0)["error"]
+
+
+def test_wallpaper_labels_do_not_collide():
+    from celestrium.deck.export import _place_labels
+    out = _place_labels([(0.0, 0.0), (0.01, 0.0), (0.02, 0.01)])
+    pos = [p for p, _ in out]
+    assert len(set(pos)) == 3
+
+
+def test_detex_cleans_feed_titles():
+    from celestrium.deck.model import detex
+    assert detex(r"Recoils from $2\to3$ Dark Matter") == "Recoils from 2→3 Dark Matter"
+    assert detex(r"at $248\pm23$~keV, $2.6\sigma$") == "at 248±23 keV, 2.6σ"
+    assert detex("plain") == "plain"

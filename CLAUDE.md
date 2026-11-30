@@ -21,7 +21,7 @@ calibrated inference machinery, and a set of research programmes run on real dat
 - Experiment ledger (single source of truth, with the 2026-10-14 audit status of every result): [`docs/ledger.md`](./docs/ledger.md).
 - Docs map: [`docs/README.md`](./docs/README.md). Results JSON: `docs/results/`. Figures: `docs/figures/`.
 - Observing calendar: [`celestrium/watchlist.py`](./celestrium/watchlist.py). Run `python -m celestrium calendar` at the start of a session and score any window it lists as closed (`--ics file.ics` exports).
-- Terminal instrument: `celestrium deck` ([`celestrium/deck/`](./celestrium/deck/)): splash, console (alerts, streams, sky, T CrB, calendar), object (identity, tonight, Gaia, ZTF, context, exports), wallpapers. For tools/agents: `celestrium deck --json console|object NAME` or `--agent` (JSON lines; `{"cmd":"help"}`).
+- Terminal instrument (install once: `pip install -e . --no-deps`): `celestrium deck` ([`celestrium/deck/`](./celestrium/deck/)): splash, console (alerts, streams, sky, T CrB, calendar), object (identity, tonight, Gaia, ZTF, context, exports), wallpapers. For tools/agents: `celestrium deck --json console|object NAME` or `--agent` (JSON lines; `{"cmd":"help"}`; survey verbs `table`, `tonight`, `sky_at`; archive answers cached in `data/deck/cache/`).
 - Engineering roadmap: [`docs/engineering/roadmap.md`](./docs/engineering/roadmap.md). Web platform: https://astro.subsurfaces.net (`site/`).
 
 **Audit rule**: results marked SYNTHETIC ONLY / NEEDS RERUN / WITHDRAWN in the ledger must not be cited as findings.

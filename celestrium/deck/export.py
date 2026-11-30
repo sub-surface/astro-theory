@@ -120,10 +120,67 @@ def finding(view: Dict, path: Optional[str] = None, fov_arcmin: float = 6.0, sur
     return p
 
 
+BSC = ROOT / "data" / "deck" / "cache" / "bsc.npz"
+
+
+def bright_stars():
+    """Yale Bright Star Catalogue (VizieR V/50, 9,110 stars to V ~ 6.5), cached once: Galactic l, b, V, B-V."""
+    import numpy as np
+    if BSC.exists():
+        d = np.load(BSC)
+        return d["l"], d["b"], d["v"], d["bv"]
+    from astroquery.vizier import Vizier
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    err = None
+    for server in ("vizier.cds.unistra.fr", "vizier.cfa.harvard.edu"):
+        try:
+            v = Vizier(columns=["_RAJ2000", "_DEJ2000", "Vmag", "B-V"], row_limit=-1)
+            v.VIZIER_SERVER = server
+            t = v.get_catalogs("V/50/catalog")[0]
+            break
+        except Exception as e:  # noqa: BLE001
+            err = e
+    else:
+        raise err
+    ok = ~np.ma.getmaskarray(t["Vmag"])
+    t = t[ok]
+    g = SkyCoord(np.asarray(t["_RAJ2000"]) * u.deg, np.asarray(t["_DEJ2000"]) * u.deg).galactic
+    bv = np.ma.filled(t["B-V"].astype(float), 0.6)
+    BSC.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(BSC, l=g.l.deg, b=g.b.deg, v=np.asarray(t["Vmag"], float), bv=bv)
+    return g.l.deg, g.b.deg, np.asarray(t["Vmag"], float), bv
+
+
+def _bv_colour(bv):
+    """B-V -> sRGB, a smooth blue-white-orange ramp (an approximation of blackbody colour, for display)."""
+    import numpy as np
+    stops = np.array([-0.4, 0.0, 0.4, 0.8, 1.2, 1.6, 2.0])
+    rgb = np.array([[0.62, 0.72, 1.0], [0.80, 0.86, 1.0], [1.0, 0.98, 0.95], [1.0, 0.92, 0.78],
+                    [1.0, 0.82, 0.60], [1.0, 0.70, 0.45], [1.0, 0.60, 0.35]])
+    bv = np.clip(bv, stops[0], stops[-1])
+    return np.stack([np.interp(bv, stops, rgb[:, k]) for k in range(3)], axis=1)
+
+
+def _place_labels(pts, min_sep=0.11):
+    """Greedy label placement: try 8 offsets around each point, keep the first that clears earlier labels."""
+    placed, out = [], []
+    offs = [(0.03, 0.03), (0.03, -0.07), (-0.03, 0.03), (-0.03, -0.07), (0.05, 0.09), (0.05, -0.13),
+            (-0.05, 0.09), (-0.05, -0.13)]
+    for x, y in pts:
+        for dx, dy in offs:
+            c = (x + dx, y + dy)
+            if all(abs(c[0] - p[0]) > min_sep * 2.2 or abs(c[1] - p[1]) > min_sep * 0.8 for p in placed):
+                break
+        placed.append(c); out.append((c, "left" if dx > 0 else "right"))
+    return out
+
+
 def wallpaper(path: Optional[str] = None, palette: Optional[str] = None, width: int = 3840, height: int = 2160,
-              seed: Optional[int] = None) -> Path:
-    """All-sky Galactic Mollweide: programme targets (by class), the CMB dipole and the CatWISE quasar dipole with
-    its error cone, the ecliptic, and a faint graticule. Palette random unless given."""
+              seed: Optional[int] = None, stars: bool = True) -> Path:
+    """All-sky Galactic Mollweide: the naked-eye sky (Yale BSC, sized by V, coloured by B-V on dark palettes), the
+    1,300 programme targets, the named objects, the ecliptic, and the CMB and CatWISE dipole directions. Palette
+    random unless given."""
     import numpy as np
     from astropy.coordinates import SkyCoord, BarycentricMeanEcliptic
     import astropy.units as u
@@ -131,51 +188,70 @@ def wallpaper(path: Optional[str] = None, palette: Optional[str] = None, width: 
     rng = random.Random(seed)
     palette = palette or rng.choice(list(PALETTES))
     P = PALETTES[palette]
+    light = palette in ("paper", "plate")
     sky = json.loads(SKY.read_text(encoding="utf-8")) if SKY.exists() else {}
     dpi = 200
     fig = plt.figure(figsize=(width / dpi, height / dpi), dpi=dpi, facecolor=P["bg"])
     ax = fig.add_axes([0.04, 0.08, 0.92, 0.84], projection="mollweide"); ax.set_facecolor(P["bg"])
     ax.grid(True, color=P["grid"], lw=0.5); ax.set_xticklabels([]); ax.set_yticklabels([])
-    for s in ax.spines.values():
-        s.set_color(P["dim"]); s.set_linewidth(0.6)
+    for s_ in ax.spines.values():
+        s_.set_color(P["dim"]); s_.set_linewidth(0.6)
+    scale = width / 3840
 
     def xy(l, b):
         l = np.asarray(l) % 360
         return -np.radians(np.where(l > 180, l - 360, l)), np.radians(np.asarray(b))
 
-    # faint dust of the 1,000+ search targets
+    if stars:
+        try:
+            l, b, v, bv = bright_stars()
+            size = (6.8 - v).clip(0.2) ** 2.1 * 0.55 * scale
+            if light:
+                col = np.tile(np.array([int(P["ink"][i:i + 2], 16) / 255 for i in (1, 3, 5)]), (len(v), 1))
+            else:
+                col = _bv_colour(bv)
+            alpha = np.clip(0.35 + (6.5 - v) / 8, 0.35, 1.0)
+            rgba = np.concatenate([col, alpha[:, None]], axis=1)
+            o = np.argsort(-v)
+            ax.scatter(*xy(l[o], b[o]), s=size[o], c=rgba[o], lw=0, zorder=1)
+        except Exception:  # noqa: BLE001 - offline: draw without the star field
+            pass
     tg = sky.get("search") or []                       # [l, b, name, class, year]
     if tg:
-        ax.scatter(*xy([t[0] for t in tg], [t[1] for t in tg]), s=2.2, color=P["dim"], alpha=0.8, lw=0)
-    # ecliptic
+        ax.scatter(*xy([t[0] for t in tg], [t[1] for t in tg]), s=9.0 * scale, marker="o", facecolors="none",
+                   edgecolors=P["acc2"], alpha=0.5, lw=0.45 * scale, zorder=2)
     lam = np.linspace(0, 360, 361)
     ec = SkyCoord(lam * u.deg, 0 * u.deg, frame=BarycentricMeanEcliptic()).galactic
     x, y = xy(ec.l.deg, ec.b.deg); order = np.argsort(x)
-    ax.plot(x[order], y[order], color=P["acc2"], lw=0.6, ls=(0, (4, 4)), alpha=0.7)
-    # named objects
+    ax.plot(x[order], y[order], color=P["dim"], lw=0.7 * scale, ls=(0, (4, 4)), alpha=0.8, zorder=2)
+    named = []
     for o in sky.get("objects", []):
-        l, b = o.get("l"), o.get("b")
-        if l is None and o.get("ra") is not None:
-            g = SkyCoord(o["ra"] * u.deg, o["dec"] * u.deg).galactic; l, b = g.l.deg, g.b.deg
-        if l is None:
+        l_, b_ = o.get("l"), o.get("b")
+        if l_ is None and o.get("ra") is not None:
+            g = SkyCoord(o["ra"] * u.deg, o["dec"] * u.deg).galactic; l_, b_ = g.l.deg, g.b.deg
+        if l_ is not None:
+            X, Y = xy(l_, b_); named.append((float(X), float(Y), o.get("name", "")))
+    named.sort(key=lambda p: (p[1], p[0]))
+    for (X, Y, nm), ((lx, ly), ha) in zip(named, _place_labels([(p[0], p[1]) for p in named])):
+        ax.scatter([X], [Y], s=70 * scale, marker="o", facecolors="none", edgecolors=P["acc"], lw=1.0 * scale, zorder=4)
+        ax.scatter([X], [Y], s=4 * scale, color=P["acc"], lw=0, zorder=4)
+        ax.plot([X, lx], [Y, ly + 0.012], color=P["dim"], lw=0.5 * scale, zorder=3)
+        ax.text(lx, ly, nm, color=P["ink"], fontsize=11 * scale, zorder=5, ha=ha)
+    for d in sky.get("directions", []):
+        if d.get("l") is None:
             continue
-        X, Y = xy(l, b)
-        ax.scatter([X], [Y], s=14, color=P["acc"], lw=0, zorder=4)
-        ax.text(X + 0.03, Y + 0.03, o.get("name", ""), color=P["ink"], fontsize=7, zorder=5)
-    # dipoles
-    dirs = sky.get("directions", {})
-    for key, d in enumerate(dirs):
-        l, b = d.get("l"), d.get("b")
-        if l is None:
-            continue
-        X, Y = xy(l, b)
-        ax.scatter([X], [Y], s=60, marker="+", color=P["acc2"], lw=1.2, zorder=6)
-        ax.text(X + 0.04, Y - 0.08, d.get("name", ""), color=P["acc2"], fontsize=7.5, zorder=6)
-    fig.text(0.04, 0.955, "CELESTRIUM", color=P["ink"], fontsize=13, family="monospace", weight="bold")
-    fig.text(0.04, 0.93, "the programmes' sky  ·  Galactic Mollweide, l = 0 centre, l increasing left",
-             color=P["dim"], fontsize=8, family="monospace")
-    _prov(fig, f"targets: data/rn + site sky.json · dipoles: Planck CMB, Secrest+21 CatWISE · palette {palette}",
-          P["dim"])
+        X, Y = xy(d["l"], d["b"])
+        ax.scatter([X], [Y], s=110 * scale, marker="+", color=P["acc"], lw=1.4 * scale, zorder=6)
+        ax.scatter([X], [Y], s=420 * scale, marker="o", facecolors="none", edgecolors=P["acc"], lw=0.6 * scale,
+                   alpha=0.6, zorder=6)
+        ax.text(X + 0.06, Y - 0.1, d.get("name", ""), color=P["acc"], fontsize=11 * scale, zorder=6)
+    fig.text(0.04, 0.955, "CELESTRIUM", color=P["ink"], fontsize=20 * scale, family="monospace", weight="bold")
+    fig.text(0.04, 0.93, "the naked-eye sky and the programmes' targets  ·  Galactic Mollweide, centre l = 0°, "
+             "l increasing to the left", color=P["dim"], fontsize=10.5 * scale, family="monospace")
+    fig.text(0.96, 0.955, "●  star (V < 6.5)    ○  nova / symbiotic target    ◎  named object    +  dipole",
+             color=P["dim"], fontsize=10 * scale, family="monospace", ha="right")
+    _prov(fig, f"stars: Yale BSC (V/50){' coloured by B−V' if not light else ''} · targets: 1,211 novae and "
+               f"symbiotics · dipoles: Planck 2018, Secrest+21 · palette {palette}", P["dim"])
     p = _path(f"wallpaper-{palette}", path)
     fig.savefig(p, facecolor=P["bg"]); plt.close(fig)
     return p
