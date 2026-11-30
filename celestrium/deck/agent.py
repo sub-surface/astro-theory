@@ -38,8 +38,11 @@ def _object(name: str, parts=PARTS, refresh: bool = False) -> Dict:
 
 def handle(req: Dict) -> Dict:
     cmd = req.get("cmd", "")
+    if cmd == "health":
+        return model.health(int(req.get("days", 7)))
     if cmd == "help":
         return {"commands": ["help", "console", "alerts", "calendar", "object", "table", "tonight", "sky", "sky_at", "binary",
+                             "health",
                              "export", "quit"],
                 "doc": __doc__}
     if cmd == "console":

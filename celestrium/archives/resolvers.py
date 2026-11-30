@@ -19,7 +19,26 @@ set_timeout(Ned, SLOW_TIMEOUT)  # NED is a known-slow server (see README)
 SIMBAD_MIRRORS = ("simbad.cds.unistra.fr", "simbad.idia.ac.za", "simbad.cfa.harvard.edu")   # CfA hung 60 s on 2026-11-30
 
 
-_SIMBAD_OK = [SIMBAD_MIRRORS[0]]
+from pathlib import Path as _Path
+
+# The last mirror that answered is remembered on disk (24 h), so a new process does not first spend ~15 s timing
+# out on a primary that is still down. After a day the primary is tried first again.
+_OK_FILE = _Path(__file__).resolve().parents[2] / "data" / "cache" / "simbad_mirror.txt"
+
+
+def _remembered() -> str:
+    import time
+    try:
+        if time.time() - _OK_FILE.stat().st_mtime < 86400:
+            m = _OK_FILE.read_text(encoding="utf-8").strip()
+            if m in SIMBAD_MIRRORS:
+                return m
+    except OSError:
+        pass
+    return SIMBAD_MIRRORS[0]
+
+
+_SIMBAD_OK = [_remembered()]
 
 
 def _simbad(server: str):
@@ -39,6 +58,12 @@ def _with_mirrors(fn):
     for server in order:
         try:
             out = fn(server)
+            if server != _SIMBAD_OK[0] or server != SIMBAD_MIRRORS[0]:
+                try:
+                    _OK_FILE.parent.mkdir(parents=True, exist_ok=True)
+                    _OK_FILE.write_text(server, encoding="utf-8")
+                except OSError:
+                    pass
             _SIMBAD_OK[0] = server
             return out
         except Exception as e:  # noqa: BLE001 - try the next mirror

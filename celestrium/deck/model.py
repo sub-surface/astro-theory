@@ -212,7 +212,7 @@ def resolve(name: str) -> Dict:
     return {"name": t.display_name, "query": name, "ra": t.ra, "dec": t.dec, "sexa": sexa(t.ra, t.dec),
             "l": round(float(c.galactic.l.deg), 4), "b": round(float(c.galactic.b.deg), 4),
             "constellation": c.get_constellation(), "otype": t.otype, "class": t.object_class,
-            "match": t.match_kind, "aliases": list(t.aliases)[:12]}
+            "match": t.match_kind, "aliases": list(t.aliases)[:12], "via": _simbad_server()}
 
 
 def _gaia_esa(ra, dec, radius_arcsec):
@@ -385,11 +385,66 @@ def cached(kind: str, key: str, fn, refresh: bool = False):
             return d
         except ValueError:
             pass
+    t0 = time.time()
     d = _guard(fn)
+    _log_health(kind, d, time.time() - t0)
     if isinstance(d, dict) and "error" not in d:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(d, default=str), encoding="utf-8")
     return d
+
+
+HEALTH = ROOT / "data" / "deck" / "health.jsonl"
+
+
+def _simbad_server() -> str:
+    try:
+        from celestrium.archives.resolvers import _SIMBAD_OK
+        return str(_SIMBAD_OK[0]).replace("https://", "").split("/")[0]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _log_health(kind: str, d, seconds: float) -> None:
+    """One line per real archive call (cache misses only): which service answered, how fast, or what failed.
+    A slow mirror then shows up as a number in `health()` instead of as a hang nobody can explain."""
+    try:
+        ok = isinstance(d, dict) and "error" not in d
+        via = (d.get("via") or d.get("source") or "") if isinstance(d, dict) else ""
+        row = {"t": datetime.now(timezone.utc).isoformat(timespec="seconds"), "kind": kind, "ok": ok,
+               "s": round(seconds, 2), "via": str(via)[:60],
+               "error": "" if ok else str((d or {}).get("error", "") if isinstance(d, dict) else d)[:120]}
+        HEALTH.parent.mkdir(parents=True, exist_ok=True)
+        with open(HEALTH, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
+    except Exception:  # noqa: BLE001 - logging must never break a lookup
+        pass
+
+
+def health(days: int = 7) -> Dict:
+    """Archive calls over the last `days`, per kind: count, success rate, median and worst latency, last error."""
+    import statistics
+    out: Dict = {"days": days, "kinds": {}}
+    if not HEALTH.exists():
+        return out
+    cut = datetime.now(timezone.utc).timestamp() - days * 86400
+    rows = []
+    for line in HEALTH.read_text(encoding="utf-8").splitlines():
+        try:
+            r = json.loads(line)
+            if datetime.fromisoformat(r["t"]).timestamp() >= cut:
+                rows.append(r)
+        except (ValueError, KeyError):
+            continue
+    for kind in sorted({r["kind"] for r in rows}):
+        rs = [r for r in rows if r["kind"] == kind]
+        secs = [r["s"] for r in rs]
+        errs = [r for r in rs if not r["ok"]]
+        out["kinds"][kind] = {"n": len(rs), "ok_rate": round(1 - len(errs) / len(rs), 3),
+                              "median_s": round(statistics.median(secs), 2), "max_s": round(max(secs), 2),
+                              "last_via": next((r["via"] for r in reversed(rs) if r["ok"] and r["via"]), ""),
+                              "last_error": errs[-1]["error"] if errs else ""}
+    return out
 
 
 PARTS = ("resolve", "gaia", "ztf", "visibility", "context")

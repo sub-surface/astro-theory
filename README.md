@@ -84,7 +84,8 @@ These are implementation goals, not guarantees that every module currently satis
 # Clone and install in editable mode
 git clone https://github.com/sub-surface/astro-theory.git
 cd astro-theory
-pip install -e .
+pip install -e .              # CLI, archives, the deck
+pip install -e ".[all]"       # plus torch (engines), gcn-kafka (GCN stream), pytest
 
 # Run the test suite
 python -m pytest
