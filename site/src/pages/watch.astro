@@ -1,0 +1,23 @@
+---
+// Index of the weekly watch log (generated from docs/watch/*.md by scripts/sync.mjs).
+import Base from '../layouts/Base.astro';
+import WATCH from '../generated/watch.json';
+---
+
+<Base title="Watch" description="A weekly log of the alerts, releases and papers that crossed Celestrium's watchers, with short assessments.">
+  <p class="small"><a href="/">Celestrium</a></p>
+  <h1>Watch</h1>
+  <p>
+    A weekly log of what crossed our watchers: the GCN, Rubin/Lasair, ATel and arXiv streams, and data releases.
+    Each entry says what happened and whether it matters for our programmes. These are working assessments, not
+    results. Anything that becomes a result gets a <a href="/notes/">note</a> and a ledger row.
+  </p>
+  <dl>
+    {WATCH.map((n: any) => (
+      <>
+        <dt><a href={`/watch/${n.slug}/`}><b>{n.title}</b></a> <span class="small">{n.date}</span></dt>
+        <dd><span class="small">{n.summary}</span></dd>
+      </>
+    ))}
+  </dl>
+</Base>

@@ -41,3 +41,13 @@ def test_voevent_parsed_safely():
     assert it is not None and "T CrB" in it.title and it.score >= ACT
     test = xml.replace(b'role="observation"', b'role="test"')
     assert gcn.parse_message("gcn.classic.voevent.FERMI_GBM_FIN_POS", test, T) is None
+
+
+def test_lasair_item_flags_eruption_sized_brightening():
+    from celestrium import lasair
+    o = {"diaObjectId": 1, "ra": 1.0, "decl": -2.0, "glat": 5.0, "latest_psfFlux": 1.5e6, "nDiaSources": 3,
+         "lastDiaSourceMjdTai": 61374.2, "tns_name": None}
+    it = score(lasair._item(o, "targets", "V745 Sco (nova)"))
+    assert it.score >= ACT and "V745 Sco" in it.title and "#61374.20" in it.link   # new detection -> new uid
+    faint = score(lasair._item(dict(o, latest_psfFlux=2e4), "targets", "V745 Sco (nova)"))
+    assert faint.score < ACT

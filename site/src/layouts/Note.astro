@@ -8,11 +8,11 @@ const fm = frontmatter || {};
 ---
 
 <Base title={fm.title} description={fm.summary}>
-  <p class="small"><a href="/">Celestrium</a> · <a href="/notes/">Notes</a></p>
+  <p class="small"><a href="/">Celestrium</a> · {fm.section === 'watch' ? <a href="/watch/">Watch</a> : <a href="/notes/">Notes</a>}</p>
   <h1>{fm.title}</h1>
   <p class="small">
     {fm.date}{fm.programme ? ` · ${fm.programme}` : ''}{fm.verdict ? ' · ' : ''}{fm.verdict && <b>{fm.verdict}</b>}
-    · source <a href={`${REPO}/blob/main/docs/notes/${fm.slug}.md`}>docs/notes/{fm.slug}.md</a>
+    · source <a href={`${REPO}/blob/main/docs/${fm.section || 'notes'}/${fm.slug}.md`}>docs/{fm.section || 'notes'}/{fm.slug}.md</a>
   </p>
   <article class="note">
     <slot />

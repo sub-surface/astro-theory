@@ -113,7 +113,7 @@ def parse_message(topic: str, value: bytes, tlist=None):
         title = f"LVK {d.get('alert_type', '')} {sid}: {top}" + (f" (BNS+NSBH {ns:.2f})" if ns else "")
         summary = f"significant={sig} FAR={far} group={ev.get('group')} pipeline={ev.get('pipeline')}"
         return Item("gcn:lvk", title, f"https://gracedb.ligo.org/superevents/{sid}/", d.get("time_created", ""),
-                    summary, 0, {}, base)
+                    summary, 0, {"P3 transients": ["LVK"]}, base, False)
     if topic == "gcn.circulars":
         cid = d.get("circularId")
         return Item("gcn:circulars", f"GCN {cid}: {d.get('subject', '')}", f"https://gcn.nasa.gov/circulars/{cid}",
@@ -134,7 +134,7 @@ def parse_message(topic: str, value: bytes, tlist=None):
     pos = f" at ({ra:.3f}, {dec:+.3f}) ±{err:.3g}°" if ra is not None and dec is not None and err else ""
     title = f"{short} {ident}{pos}" + (f" — {'; '.join(reasons)}" if reasons else "")
     return Item(f"gcn:{short.split('.')[0]}", title, f"https://gcn.nasa.gov/missions#{short.split('.')[0]}",
-                str(d.get("trigger_time", "")), json.dumps(d)[:600], 0, {"gcn": reasons} if reasons else {}, base)
+                str(d.get("trigger_time", "")), json.dumps(d)[:600], 0, {"P3 transients": [short.split('.')[0]] + reasons}, base, False)
 
 
 def _parse_voevent(topic, value, tlist=None):
@@ -164,7 +164,7 @@ def _parse_voevent(topic, value, tlist=None):
     t = find("ISOTime")
     return Item(f"gcn:{short}", f"{short}{pos}" + (f" — {'; '.join(reasons)}" if reasons else ""),
                 f"https://gcn.nasa.gov/missions", t.text if t is not None else "", ivorn, 0,
-                {"gcn": reasons} if reasons else {}, base)
+                {"P3 transients": [short] + reasons}, base, False)
 
 
 def available() -> bool:

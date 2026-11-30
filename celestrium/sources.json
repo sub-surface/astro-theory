@@ -15,6 +15,28 @@
    ]
   },
   {
+   "id": "lasair-targets",
+   "name": "Lasair-LSST: Rubin detections at 1,315 Galactic nova/symbiotic positions",
+   "protocol": "lasair",
+   "mode": "targets",
+   "auth": "env:LASAIR_TOKEN",
+   "cadence_h": 20,
+   "programmes": [
+    "P2"
+   ]
+  },
+  {
+   "id": "lasair-galactic",
+   "name": "Lasair-LSST: new bright Galactic transients (|b|<20, <18.5 mag)",
+   "protocol": "lasair",
+   "mode": "galactic",
+   "auth": "env:LASAIR_TOKEN",
+   "cadence_h": 20,
+   "programmes": [
+    "P2"
+   ]
+  },
+  {
    "id": "atel",
    "name": "Astronomer's Telegram",
    "protocol": "rss",

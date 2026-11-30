@@ -61,6 +61,8 @@ class Item:
     score: int = 0
     hits: Dict[str, List[str]] = field(default_factory=dict)
     base: int = 0          # source-specific prior score (GCN: notice type, target positional match)
+    keywords: bool = True  # False for machine notices: their base is the whole score (a target's own name must
+                           # not re-trigger the keyword weights)
 
     @property
     def uid(self) -> str:
@@ -71,6 +73,9 @@ def score(item: Item, programmes: Optional[List[str]] = None) -> Item:
     text = f"{item.title} {item.summary}"
     hits: Dict[str, List[str]] = dict(item.hits)
     s = item.base
+    if not item.keywords:
+        item.score, item.hits = s, hits
+        return item
     for prog, pats in _COMPILED.items():
         for rx, w in pats:
             m = rx.search(text)
@@ -146,6 +151,9 @@ def fetch(src: Dict, timeout: float = 30.0) -> List[Item]:
     if src.get("protocol") == "gcn-kafka":
         from . import gcn
         return gcn.fetch(src)
+    if src.get("protocol") == "lasair":
+        from . import lasair
+        return lasair.fetch(src)
     import requests
     r = requests.get(src["url"], timeout=timeout, headers={"User-Agent": UA})
     r.raise_for_status()
@@ -164,6 +172,9 @@ def pollable(src: Dict) -> bool:
     if src.get("protocol") == "gcn-kafka":
         from . import gcn
         return gcn.available()
+    if src.get("protocol") == "lasair":
+        from . import lasair
+        return lasair.available()
     return src.get("auth", "none") == "none" and src.get("protocol") in ("rss", "atom", "json") and src.get("url")
 
 

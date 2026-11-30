@@ -12,6 +12,7 @@ import CALENDAR from '../generated/calendar.json';
 import CHANGES from '../generated/changes.json';
 import FIGS from '../generated/figures.json';
 import NOTES from '../generated/notes.json';
+import WATCH from '../generated/watch.json';
 import { REPO, builtOn } from '../build-info';
 
 const figs = FIGS as Record<string, any>;
@@ -81,7 +82,7 @@ const thumb = (f: string) => figs[f]?.thumb || `/fig/${f}`;
     </div>
   </div>
 
-  <p class="nav">[ <a href="#findings">findings</a> | <a href="/threads/">threads</a> | <a href="#programmes">programmes</a> | <a href="/tcrb/">T CrB</a> | <a href="/v347nor/">V347 Nor 1943</a> | <a href="/sky/">the sky</a> | <a href="#new">what's new</a> | <a href="#dates">dates</a> | <a href="#ledger">ledger</a> | <a href="#follow">follow &amp; cite</a> ]</p>
+  <p class="nav">[ <a href="#findings">findings</a> | <a href="/threads/">threads</a> | <a href="/watch/">watch</a> | <a href="#programmes">programmes</a> | <a href="/tcrb/">T CrB</a> | <a href="/v347nor/">V347 Nor 1943</a> | <a href="/sky/">the sky</a> | <a href="#new">what's new</a> | <a href="#dates">dates</a> | <a href="#ledger">ledger</a> | <a href="#follow">follow &amp; cite</a> ]</p>
 
   <hr />
 
@@ -92,6 +93,9 @@ const thumb = (f: string) => figs[f]?.thumb || `/fig/${f}`;
       <li><a href={`/notes/${n.slug}/`}><b>{n.title}</b></a>{n.verdict && <span class="small"> · {n.verdict}</span>} <span class="small">({n.date})</span></li>
     ))}
   </ul>
+  {WATCH.length > 0 && (
+    <p class="small"><b>This week's watch:</b> <a href={`/watch/${WATCH[0].slug}/`}>{WATCH[0].title}</a> ({WATCH[0].date}) · <a href="/watch/">all weeks</a></p>
+  )}
 
   <hr />
 
