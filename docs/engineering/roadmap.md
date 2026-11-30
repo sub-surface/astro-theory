@@ -461,6 +461,83 @@ at its ephemeris with the real light curve, Hen 2-147); (4) the Solar System fro
 Quaia in 3D and the observer-velocity slider (aberration + Doppler boosting = the Ellis–Baldwin dipole made visible);
 (6) epoch slider; (7) live transients (ALeRCE/TNS/ATel).
 
+## Phase 10 — A public deck (proposed 2026-11-30, not started)
+
+**Goal**: anyone can run `npx celestrium` (or `uvx celestrium-deck` / `pipx install celestrium-deck`) and get the
+deck: splash, sky, object lookups, image gallery, plus a read-only view of the live programmes. Both names were
+free on npm and PyPI on 2026-11-30.
+
+**Shape**: the deck stays Python. It is about 3,900 lines on Textual, astropy, numpy and Pillow, and a TypeScript
+port would be a rewrite that loses astropy. The real package goes on PyPI as `celestrium-deck`. The npm package is a
+launcher of about 50 lines: it finds or fetches `uv`, then runs `uvx celestrium-deck@<pinned>`.
+Standalone binaries (PyInstaller, about 150 MB) are the fallback if the launcher proves fragile.
+
+**What has to change** (counted on 2026-11-30):
+1. *Repo coupling.* Seven modules set `ROOT = parents[2]` and read about 20 repo paths: the ledger, notes, watch
+   posts, `site/src/data/*.json`, `data/rn/targets.csv`, `watchlist.json`, `sources.json` and the DESI npz.
+   - Add one `deck/paths.py` with two modes.
+     - *Repo mode*: inside a checkout, or with `CELESTRIUM_HOME` set. Today's behaviour, unchanged.
+     - *Public mode*: user directories via `platformdirs` for the cache, settings, exports, health log and sounds.
+2. *Programme state without the repo.* The site build emits `/deck/feed.json`: T CrB phase and status, the
+   calendar, the ledger summary and the latest watch post.
+   - The deck fetches it with the existing cache.
+   - A snapshot bundled in the wheel covers offline first runs.
+   - Leon's private stores (alerts jsonl, `.env`, health log) never ship.
+3. *Imports from the wider package.*
+   - Vendor the slim pieces the deck uses (`archives.resolvers`, `archives.cutouts`, `alerts.ACT`) into the deck.
+   - In public mode, alerts come from the feed.
+4. *Observer site.* `.env` `OBS_*` becomes a Settings field stored in the user config directory and never sent
+   anywhere. The `.env` file stays as a repo-mode override. The API-key status panel is hidden in public mode.
+5. *Dependencies.*
+   - Drop scipy: it is only used in `chime.py` (`lfilter`, `fftconvolve`), which numpy can replace.
+   - Pin the IERS behaviour: no download on the first frame, with a background refresh instead.
+   - Check that the first start takes under 3 s on a clean machine.
+6. *Etiquette and privacy.*
+   - Generic User-Agent `celestrium-deck/<ver>`.
+   - Keep the per-service caches and the mirror memory.
+   - No telemetry. The health log stays local.
+7. *Terminals.*
+   - Test Windows Terminal, macOS Terminal/iTerm2 and GNOME/kitty.
+   - Fall back to 256 colours when truecolor is missing.
+   - Sound is already cross-platform (winsound, afplay, paplay, aplay).
+8. *Release plumbing.*
+   - GitHub Actions matrix: 3 OS × Python 3.10–3.13, running the hermetic smoke tests and `celestrium-deck --selftest`.
+   - PyPI trusted publishing (OIDC) and npm provenance; TestPyPI first.
+   - One version number shared by both packages.
+   - Changelog.
+   - A `/deck/` page on the site with a recording.
+
+**Steps** (each one session, each shippable on its own):
+1. Add `paths.py` and both modes; the suite stays green in repo mode.
+2. Build the site feed, the bundled snapshot and the deck's feed reader.
+3. Split out the distribution with its own `pyproject`; build the wheel; install it in a clean venv and via `uvx`.
+4. Build the npm launcher.
+5. Run CI, publish to TestPyPI, and run a private beta with 2–3 people.
+6. Release 0.1.0.
+
+**Leon decides before step 1**:
+- the names;
+- whether the public deck shows *our* programmes (a window on the research) or is a generic observing deck;
+- whether the GitHub repo is public;
+- who owns the PyPI and npm accounts (2FA and trusted publishing need the account holder).
+
+Publishing is outward-facing, so nothing is published without Leon's go.
+
+## Ideas backlog (2026-11-30)
+
+- **Cross-dipole estimator.** Multiply the CatWISE-only and Quaia-only dipoles, so each catalogue's systematics
+  cancel in the cross term. One Modal run. Thread opened in w48.
+- **eROSITA 2.3–5 keV density vs Planck E(B−V).** If the hard band stays flat with dust, it gives a plane mask the
+  dipole community can reuse. Feeds EXP-05.
+- **A single calibrated T CrB light curve.** Fit zero-points across ZTF, AAVSO and ASAS-SN, then use it for the dip
+  and superactive-state analyses.
+- **Score the deck's own forecasts.** Put the "who's next" ranking and the eruption-window predictions into the
+  ledger as dated forecasts.
+- **DR4-day console mode.** Show the four T CrB predictions (P1–P4) with held/refuted badges that fill in as the
+  scorers finish.
+- **Health panel in the deck.** `model.health()` already aggregates archive latency and success rate.
+- **Typed model layer.** Dataclasses for `model.py` views, if the smoke tests stop catching shape drift.
+
 ## Fun polish backlog
 
 These are intentionally non-core, low-risk cockpit treats to add between heavier
