@@ -16,11 +16,43 @@ set_timeout(Simbad)
 set_timeout(Ned, SLOW_TIMEOUT)  # NED is a known-slow server (see README)
 
 
+SIMBAD_MIRRORS = ("simbad.cds.unistra.fr", "simbad.idia.ac.za", "simbad.cfa.harvard.edu")   # CfA hung 60 s on 2026-11-30
+
+
+_SIMBAD_OK = [SIMBAD_MIRRORS[0]]
+
+
+def _simbad(server: str):
+    """A Simbad instance bound to `server` (astroquery's setter only accepts its built-in names, and its Harvard
+    name is stale, so the private attribute is set directly)."""
+    s = Simbad()
+    s._server = server
+    s._timeout = 15      # fail over in seconds, not minutes, when a mirror is down (setter would query the server)
+    return s
+
+
+def _with_mirrors(fn):
+    """Run fn(server) against SIMBAD, failing over to the official mirrors when the primary is down (as on
+    2026-11-30, when simbad.cds.unistra.fr served a fallback page). The working server is kept for later calls."""
+    order = [_SIMBAD_OK[0]] + [m for m in SIMBAD_MIRRORS if m != _SIMBAD_OK[0]]
+    err = None
+    for server in order:
+        try:
+            out = fn(server)
+            _SIMBAD_OK[0] = server
+            return out
+        except Exception as e:  # noqa: BLE001 - try the next mirror
+            err = e
+    raise err
+
+
 def identify(name: str):
     """SIMBAD: name -> coords, object type, basic data (astropy Table)."""
-    s = Simbad()
-    s.add_votable_fields("otype")  # request object type alongside defaults
-    return s.query_object(name)
+    def q(server):
+        s = _simbad(server)
+        s.add_votable_fields("otype")  # request object type alongside defaults
+        return s.query_object(name)
+    return _with_mirrors(q)
 
 
 def search(name: str, limit: int = 8):
@@ -29,11 +61,13 @@ def search(name: str, limit: int = 8):
     The fuzzy companion to `identify`: when an exact name misses, a wildcard
     query surfaces near-spellings and catalogue aliases. Returns multiple rows
     for the planner to present as an ambiguity list."""
-    s = Simbad()
-    s.add_votable_fields("otype")
-    s.ROW_LIMIT = limit
-    try:
+    def q(server):
+        s = _simbad(server)
+        s.add_votable_fields("otype")
+        s.ROW_LIMIT = limit
         return s.query_object(name, wildcard=True)
+    try:
+        return _with_mirrors(q)
     except Exception:
         return None
 
@@ -45,12 +79,13 @@ def nearby(ra: float, dec: float, radius_arcmin: float = 3.0, limit: int = 8):
     blank-field planning when nothing is catalogued here)."""
     from astropy import units as u
     from astropy.coordinates import SkyCoord
-    s = Simbad()
-    s.add_votable_fields("otype")
-    s.ROW_LIMIT = limit
+    def q(server):
+        s = _simbad(server)
+        s.add_votable_fields("otype")
+        s.ROW_LIMIT = limit
+        return s.query_region(SkyCoord(ra, dec, unit=u.deg), radius=radius_arcmin * u.arcmin)
     try:
-        return s.query_region(SkyCoord(ra, dec, unit=u.deg),
-                              radius=radius_arcmin * u.arcmin)
+        return _with_mirrors(q)
     except Exception:
         return None
 

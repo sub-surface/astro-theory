@@ -146,6 +146,17 @@ def cli_dashboard():
     _emit(data, lambda: render_dashboard(console, data))
 
 
+@app.command("deck", rich_help_panel="Observatory Cockpit & Dashboard")
+def cli_deck(view: str = typer.Argument("", help="start screen: console | object (default: splash -> menu)"),
+             name: List[str] = typer.Argument(None, help="object name when VIEW is object"),
+             json_view: Optional[str] = typer.Option(None, "--json", help="print one view as JSON (console|object|alerts|calendar|sky) and exit"),
+             agent: bool = typer.Option(False, "--agent", help="JSON-lines protocol on stdin/stdout")):
+    """The Celestrium deck: the terminal instrument (Textual), or its agent/JSON surfaces."""
+    from celestrium.deck.__main__ import main as deck_main
+    args = (["--agent"] if agent else []) + (["--json", json_view] if json_view else []) + ([view] if view else []) + list(name or [])
+    deck_main(args)
+
+
 @app.command("lab", rich_help_panel="Observatory Cockpit & Dashboard")
 def cli_lab():
     """Alias for 'celestrium dashboard'."""

@@ -1,0 +1,795 @@
+"""The Celestrium deck: a terminal instrument (Textual).
+
+Screens: splash (random animation + real boot crawl) -> menu -> console | object | settings.
+Design rules (after p(doom)'s DESIGN.md, adapted to science):
+  * ink on paper: one foreground, one dim, one accent; colour carries meaning, never decoration.
+  * measured = solid marks, model = dotted marks labelled "model". Every number keeps its error bar.
+  * status by form: ● fresh / ○ stale streams; ◆ act / ◇ note / · routine alerts.
+  * motion means arrival: nothing moves on screen unless something new has arrived (the splash is an arrival).
+  * parity: anything shown here is one `celestrium deck --agent` command away (agent.py).
+"""
+from __future__ import annotations
+
+import json
+import random
+import time
+import webbrowser
+from pathlib import Path
+from typing import Callable, Dict, List, Optional
+
+from rich.text import Text
+from textual import on, work
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.screen import Screen
+from textual.theme import Theme
+from textual.widgets import Footer, Input, OptionList, Static
+from textual.widgets.option_list import Option
+
+from . import chime, model, splash
+from .braille import plot, sparkline
+from .export import PALETTES
+from .fmt import countdown, pm
+from .wire import TCRB, Binary
+
+ROOT = Path(__file__).resolve().parents[2]
+SETTINGS = ROOT / "data" / "deck" / "settings.json"
+DEFAULTS = {"theme": "ink", "sound": False, "splash": True, "splash_variant": "random", "reduced_motion": False,
+            "refresh_s": 120}
+
+# extra semantic colours per palette: bright, significance ramp (sig0 quiet .. sig3 loud)
+SEM = {
+    "paper": {"bright": "#000000", "sig0": "#9a9384", "sig1": "#5f5a50", "sig2": "#b8452c", "sig3": "#d11f0b"},
+    "ink": {"bright": "#ffffff", "sig0": "#5d5a52", "sig1": "#a9a395", "sig2": "#e07a4f", "sig3": "#ff4f3a"},
+    "nocturne": {"bright": "#ffffff", "sig0": "#3a4560", "sig1": "#8796b8", "sig2": "#f2c46d", "sig3": "#ff7a59"},
+    "plate": {"bright": "#000000", "sig0": "#8c857a", "sig1": "#4c463d", "sig2": "#25221d", "sig3": "#8a1c10"},
+    "aurora": {"bright": "#ffffff", "sig0": "#2f5149", "sig1": "#8fbfae", "sig2": "#7cf2b4", "sig3": "#ff6fa5"},
+}
+
+
+def load_settings() -> Dict:
+    try:
+        return {**DEFAULTS, **json.loads(SETTINGS.read_text(encoding="utf-8"))}
+    except (OSError, ValueError):
+        return dict(DEFAULTS)
+
+
+def save_settings(s: Dict) -> None:
+    SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS.write_text(json.dumps(s, indent=1), encoding="utf-8")
+
+
+def colours(name: str) -> Dict[str, str]:
+    P = PALETTES[name]
+    return {"ink": P["ink"], "dim": P["dim"], "accent": P["acc"], "accent2": P["acc2"], "grid": P["grid"],
+            **SEM[name], None: P["ink"]}
+
+
+def runs_text(rows, pal: Dict[str, str]) -> Text:
+    t = Text(no_wrap=True, overflow="crop")
+    for i, row in enumerate(rows):
+        for s, c in row:
+            t.append(s, style=pal.get(c, pal["ink"]) if c else pal["ink"])
+        if i < len(rows) - 1:
+            t.append("\n")
+    return t
+
+
+class CanvasView(Static):
+    """A Static that redraws a Braille drawing at its own size. draw(cols, rows) -> rows of runs."""
+
+    def __init__(self, draw: Optional[Callable] = None, **kw):
+        super().__init__(**kw)
+        self.draw_fn = draw
+
+    def set_draw(self, draw: Callable) -> None:
+        self.draw_fn = draw
+        self.redraw()
+
+    def on_resize(self) -> None:
+        self.redraw()
+
+    def redraw(self) -> None:
+        if not self.draw_fn:
+            return
+        w, h = self.content_size.width, self.content_size.height
+        if w < 4 or h < 2:
+            return
+        try:
+            self.update(runs_text(self.draw_fn(w, h), self.app.pal))
+        except Exception as e:  # noqa: BLE001 - a broken plot must not take down the screen
+            self.update(Text(f"draw failed: {type(e).__name__}: {e}", style=self.app.pal["dim"]))
+
+
+def kv(t: Text, k: str, v: str, pal, vstyle: Optional[str] = None) -> None:
+    t.append(f"{k:<12}", style=pal["dim"]); t.append(f"{v}\n", style=vstyle or pal["ink"])
+
+
+# ===================================================================================================== splash
+class Splash(Screen):
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="splash"):
+            yield CanvasView(id="anim")
+            yield Static(id="logo")
+            yield Static(id="crawl")
+            yield Static(id="tip")
+
+    def on_mount(self) -> None:
+        s = self.app.settings
+        self.rng = random.Random()
+        self.variant = splash.pick(self.rng, s.get("splash_variant", "random"))
+        self.t0 = time.time()
+        self.lines: List = []
+        self.done = False
+        self.leaving = False
+        pal = self.app.pal
+        logo = Text("\n".join(splash.LOGO), style=f"bold {pal['ink']}")
+        logo.append("\n an astrophysics instrument · P1 dipole · P2 novae · P3 triage · P4 theory · P5 particles",
+                    style=pal["dim"])
+        self.query_one("#logo", Static).update(logo)
+        self.query_one("#tip", Static).update(Text("tip  " + self.rng.choice(splash.TIPS), style=pal["dim"]))
+        fn = splash.VARIANTS[self.variant]
+        self.query_one("#anim", CanvasView).draw_fn = lambda c, r: fn(self._t(), c, r, self.rng).runs()
+        self.timer = self.set_interval(1 / 15 if not s.get("reduced_motion") else 1 / 2, self._tick)
+        self._crawl()
+
+    def _t(self) -> float:
+        return time.time() - self.t0
+
+    def _tick(self) -> None:
+        self.query_one("#anim", CanvasView).redraw()
+        if self.done and self._t() > 3.4 and not self.leaving:
+            self.leaving = True
+            self.set_timer(0.9, self.action_go)
+
+    @work(thread=True, exclusive=True)
+    def _crawl(self) -> None:
+        for c in splash.checks():
+            try:
+                line = c()
+            except Exception as e:  # noqa: BLE001
+                line = (c.__name__, f"— {type(e).__name__}", False)
+            self.app.call_from_thread(self._add, line)
+        self.done = True
+
+    def _add(self, line) -> None:
+        self.lines.append(line)
+        pal = self.app.pal
+        t = Text()
+        for label, val, ok in self.lines[-11:]:
+            t.append("  ok  " if ok else "  --  ", style=pal["accent"] if ok else pal["dim"])
+            t.append(f"{label:<9}", style=pal["dim"]); t.append(val + "\n", style=pal["ink"])
+        self.query_one("#crawl", Static).update(t)
+
+    def on_key(self, event) -> None:
+        self.action_go()
+
+    def action_go(self) -> None:
+        if getattr(self, "_gone", False):
+            return
+        self._gone = True
+        self.timer.stop()
+        self.app.switch_screen(Menu())
+
+
+# ======================================================================================================= menu
+MENU = [("console", "Console", "the morning view: alerts, streams, sky, T CrB, calendar"),
+        ("object", "Object", "resolve anything: identity, tonight, Gaia, light curve, context, exports"),
+        ("wallpaper", "Wallpaper", "an all-sky map of the programmes' sky, new palette each time"),
+        ("settings", "Settings", "theme · sound · splash · motion"),
+        ("quit", "Quit", "")]
+
+
+class Menu(Screen):
+    BINDINGS = [Binding("c", "pick('console')", "console"), Binding("o", "pick('object')", "object"),
+                Binding("w", "pick('wallpaper')", "wallpaper"), Binding("s", "pick('settings')", "settings"),
+                Binding("q", "pick('quit')", "quit")]
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="menu"):
+            with Vertical(id="menu-left"):
+                yield Static(id="menu-logo")
+                yield OptionList(*[Option(self._label(k, n, d), id=k) for k, n, d in MENU], id="menu-list")
+            with Vertical(id="menu-right"):
+                yield CanvasView(id="menu-binary")
+                yield Static(id="menu-tonight")
+        yield Footer()
+
+    def _label(self, key, name, desc) -> Text:
+        pal = self.app.pal
+        t = Text()
+        t.append(f" {key[0]}  ", style=pal["accent"]); t.append(f"{name:<11}", style=f"bold {pal['ink']}")
+        t.append(desc, style=pal["dim"])
+        return t
+
+    def on_mount(self) -> None:
+        pal = self.app.pal
+        logo = Text("\n".join(splash.LOGO) + "\n", style=f"bold {pal['ink']}")
+        logo.append("Leon Patrick Morgan & Claude · astro.subsurfaces.net\n", style=pal["dim"])
+        self.query_one("#menu-logo", Static).update(logo)
+        self.query_one("#menu-list", OptionList).focus()
+        self._tonight()
+
+    @work(thread=True)
+    def _tonight(self) -> None:
+        from . import sky
+        s = model._guard(sky.now); tc = model._guard(model.tcrb); cal = model._guard(model.calendar)
+        self.app.call_from_thread(self._show_tonight, s, tc, cal)
+
+    def _show_tonight(self, s, tc, cal) -> None:
+        pal = self.app.pal
+        ph = tc.get("phase", 0.0)
+        self.query_one("#menu-binary", CanvasView).set_draw(
+            lambda c, r: Binary(q=TCRB["q"], incl_deg=TCRB["incl"], phase=ph).draw(c, r).runs())
+        t = Text()
+        t.append("T CrB now", style=f"bold {pal['ink']}"); t.append(f"   φ {ph:.3f} · model geometry\n\n", style=pal["dim"])
+        if s.get("site"):
+            kv(t, "site", s["site"], pal)
+            kv(t, "LST", s["lst"], pal)
+            kv(t, "sun", f"{s['sun_alt']:+.1f}°  {s['twilight']}", pal)
+            kv(t, "moon", f"{s['moon_glyph']} {s['moon_illum'] * 100:.0f}% {'waxing' if s['moon_waxing'] else 'waning'}", pal)
+            if s.get("dark_window_utc"):
+                kv(t, "dark", "–".join(s["dark_window_utc"]) + " UTC", pal)
+        n = (cal or {}).get("next")
+        if n:
+            kv(t, "next", f"{countdown(n['days_to_start'])}  {n['title'][:48]}", pal, pal["accent"])
+        self.query_one("#menu-tonight", Static).update(t)
+
+    @on(OptionList.OptionSelected, "#menu-list")
+    def _sel(self, ev: OptionList.OptionSelected) -> None:
+        self.action_pick(ev.option.id)
+
+    def action_pick(self, key: str) -> None:
+        if key == "console":
+            self.app.push_screen(Console())
+        elif key == "object":
+            self.app.push_screen(ObjectScreen())
+        elif key == "settings":
+            self.app.push_screen(Settings())
+        elif key == "wallpaper":
+            self.app.make_wallpaper()
+        elif key == "quit":
+            self.app.exit()
+
+
+# ==================================================================================================== console
+class Console(Screen):
+    BINDINGS = [Binding("escape,q", "app.pop_screen", "back"), Binding("r", "reload", "reload"),
+                Binding("p", "poll", "poll feeds"), Binding("enter", "open", "open link", show=False),
+                Binding("o", "object", "object"), Binding("w", "app.wallpaper", "wallpaper")]
+
+    def compose(self) -> ComposeResult:
+        yield Static(id="c-head")
+        yield Static(id="c-streams")
+        with Horizontal(id="c-main"):
+            yield OptionList(id="c-alerts")
+            with VerticalScroll(id="c-detail-wrap"):
+                yield Static(id="c-detail")
+        with Horizontal(id="c-bottom"):
+            yield CanvasView(id="c-binary")
+            yield Static(id="c-tcrb")
+            yield Static(id="c-cal")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.data: Dict = {}
+        self.seen: set = set()
+        self.first = True
+        self.query_one("#c-alerts").border_title = "alerts · 7 days"
+        self.query_one("#c-detail-wrap").border_title = "detail"
+        self.query_one("#c-binary").border_title = "T CrB · model"
+        self.query_one("#c-tcrb").border_title = "T CrB · measured"
+        self.query_one("#c-cal").border_title = "calendar"
+        self.query_one("#c-head", Static).update(Text(" loading the morning view …", style=self.app.pal["dim"]))
+        self.action_reload()
+        self.set_interval(self.app.settings.get("refresh_s", 120), self.action_reload)
+        self.set_interval(20, self._clock)
+
+    def action_reload(self) -> None:
+        self._load_view()
+
+    @work(thread=True, exclusive=True, group="console")
+    def _load_view(self) -> None:
+        d = model.console()
+        self.app.call_from_thread(self._show, d)
+
+    def _clock(self) -> None:
+        if self.data:
+            self._head(self.data)
+
+    def _head(self, d) -> None:
+        pal = self.app.pal
+        s = d.get("sky", {})
+        t = Text()
+        t.append(" CELESTRIUM ", style=f"bold {pal['bg_inv']} on {pal['ink']}")
+        t.append("  console   ", style=pal["dim"])
+        t.append(time.strftime("%a %d %b %Y  %H:%M", time.gmtime()) + " UTC", style=pal["ink"])
+        if s.get("site"):
+            t.append(f"   LST {s['lst']}", style=pal["ink"])
+            t.append(f"   ☉ {s['sun_alt']:+.0f}° {s['twilight']}", style=pal["dim"])
+            t.append(f"   {s['moon_glyph']} {s['moon_illum'] * 100:.0f}%", style=pal["ink"])
+            if s.get("dark_window_utc"):
+                t.append(f"   dark {s['dark_window_utc'][0]}–{s['dark_window_utc'][1]}", style=pal["dim"])
+        self.query_one("#c-head", Static).update(t)
+
+    def _show(self, d) -> None:
+        pal = self.app.pal
+        self.data = d
+        self._head(d)
+        # streams: status by form
+        t = Text(" ")
+        for st in d.get("streams", []) if isinstance(d.get("streams"), list) else []:
+            t.append("● " if st["fresh"] else "○ ", style=pal["ink"] if st["fresh"] else pal["dim"])
+            t.append(st["stream"] + "  ", style=pal["dim"])
+        r = d.get("repo", {})
+        a = d.get("alerts", {})
+        t.append(f"│ repo {r.get('commit', '?')}", style=pal["dim"])
+        if r.get("dirty"):
+            t.append(f" +{r['dirty']}", style=pal["accent"])
+        t.append(f"  │ {a.get('n', 0)} items · ", style=pal["dim"])
+        t.append(f"{a.get('act', 0)} act", style=pal["accent"] if a.get("act") else pal["dim"])
+        self.query_one("#c-streams", Static).update(t)
+        # alerts
+        ol = self.query_one("#c-alerts", OptionList)
+        prev = ol.highlighted
+        ol.clear_options()
+        items = a.get("items", [])
+        new = []
+        for i, it in enumerate(items):
+            uid = it["link"] or it["title"]
+            fresh = (not self.first) and uid not in self.seen
+            if fresh:
+                new.append(it)
+            self.seen.add(uid)
+            mark = "◆" if it["act"] else "◇" if it["score"] >= 3 else "·"
+            line = Text()
+            line.append(f" {mark} ", style=pal["sig3"] if it["act"] else pal["sig1"] if it["score"] >= 3 else pal["sig0"])
+            line.append(f"{it['source'][:14]:<14} ", style=pal["dim"])
+            line.append(it["title"][:120], style=f"bold {pal['ink']}" if fresh else pal["ink"])
+            ol.add_option(Option(line, id=f"a{i}"))
+        if items:
+            ol.highlighted = min(prev or 0, len(items) - 1)
+            self._detail(items[ol.highlighted])
+        if new and not self.first:
+            self.app.notify(f"{len(new)} new item(s): {new[0]['title'][:60]}", title="arrived", timeout=8)
+            urgent = any("supernova" in (i["source"] + i["title"]).lower() or "snews" in i["source"].lower() for i in new)
+            if any(i["act"] for i in new) and self.app.settings.get("sound"):
+                chime.play("urgent" if urgent else "alert")
+        self.first = False
+        # T CrB
+        tc = d.get("tcrb", {})
+        ph = tc.get("phase", 0.0)
+        self.query_one("#c-binary", CanvasView).set_draw(
+            lambda c, r: Binary(q=TCRB["q"], incl_deg=TCRB["incl"], phase=ph).draw(c, r).runs())
+        t = Text()
+        kv(t, "phase φ", f"{ph:.3f}", pal)
+        kv(t, "giant front", f"in {tc.get('days_to_conjunction', 0):.0f} d", pal)
+        V = tc.get("V")
+        if V:
+            kv(t, "V latest", f"{V['latest']:.2f} mag  ({V['latest_year']:.2f})", pal)
+            t.append(sparkline(V["mag"], 30, invert=True) + "\n", style=pal["accent"])
+            t.append("V, last 30 points · brighter is up\n", style=pal["dim"])
+        if tc.get("uv_latest") is not None:
+            kv(t, "UVM2", f"{tc['uv_latest']:.2f} mag", pal)
+        t.append("no eruption in the streams", style=pal["dim"])
+        self.query_one("#c-tcrb", Static).update(t)
+        # calendar
+        cal = d.get("calendar", {})
+        t = Text()
+        for e in (cal.get("events") or [])[:9]:
+            dd = e["days_to_start"]
+            t.append(f"{'open' if e['open'] else countdown(dd):>7} ", style=pal["accent"] if e["open"] or dd <= 7 else pal["dim"])
+            # proximity bar over a 90-day horizon: full = today, one cell = 90+ days away
+            bar = "▓" * 12 if e["open"] else "█" * max(1, min(12, round(12 * (1 - dd / 90))))
+            t.append(f"{bar:<12} ", style=pal["ink"] if e["open"] else pal["dim"])
+            t.append(e["title"][:44] + "\n", style=pal["ink"])
+        self.query_one("#c-cal", Static).update(t or Text("no open windows", style=pal["dim"]))
+
+    def _detail(self, it) -> None:
+        pal = self.app.pal
+        t = Text()
+        t.append(it["title"] + "\n\n", style=f"bold {pal['ink']}")
+        kv(t, "source", it["source"], pal)
+        kv(t, "day", it["day"], pal)
+        kv(t, "score", f"{it['score']}" + ("  · act" if it["act"] else ""), pal, pal["sig3"] if it["act"] else None)
+        for prog, words in (it.get("hits") or {}).items():
+            kv(t, "hit", f"{prog}: {', '.join(words)[:80]}", pal, pal["accent"])
+        if it.get("summary"):
+            t.append("\n" + it["summary"][:1100] + "\n", style=pal["ink"])
+        if it.get("link"):
+            t.append("\n" + it["link"] + "\n", style=pal["dim"]); t.append("enter opens the link", style=pal["dim"])
+        self.query_one("#c-detail", Static).update(t)
+
+    @on(OptionList.OptionHighlighted, "#c-alerts")
+    def _hl(self, ev) -> None:
+        items = self.data.get("alerts", {}).get("items", [])
+        i = ev.option_index
+        if 0 <= i < len(items):
+            self._detail(items[i])
+
+    @on(OptionList.OptionSelected, "#c-alerts")
+    def _selected(self, ev) -> None:
+        self.action_open()
+
+    def action_open(self) -> None:
+        items = self.data.get("alerts", {}).get("items", [])
+        i = self.query_one("#c-alerts", OptionList).highlighted
+        if i is not None and 0 <= i < len(items) and items[i].get("link"):
+            webbrowser.open(items[i]["link"])
+
+    def action_object(self) -> None:
+        self.app.push_screen(ObjectScreen())
+
+    def action_poll(self) -> None:
+        self.app.notify("polling feeds (GCN listens up to 4 min) …", title="poll", timeout=6)
+        self._poll()
+
+    @work(thread=True, exclusive=True, group="poll")
+    def _poll(self) -> None:
+        from celestrium import alerts
+        try:
+            r = alerts.run()
+            msg = f"{r['kept']} new relevant, {r['act']} to act on"
+        except Exception as e:  # noqa: BLE001
+            msg = f"poll failed: {type(e).__name__}: {e}"
+        self.app.call_from_thread(self.app.notify, msg, title="poll done", timeout=10)
+        self.app.call_from_thread(self.action_reload)
+        if self.app.settings.get("sound"):
+            chime.play("soft")
+
+
+# ===================================================================================================== object
+class ObjectScreen(Screen):
+    BINDINGS = [Binding("escape", "app.pop_screen", "back"), Binding("ctrl+l", "export('lightcurve')", "light curve png"),
+                Binding("ctrl+f", "export('finding')", "finding chart"), Binding("ctrl+b", "export('binary')", "binary png"),
+                Binding("ctrl+w", "app.wallpaper", "wallpaper")]
+
+    def __init__(self, name: str = ""):
+        super().__init__()
+        self.initial = name
+
+    def compose(self) -> ComposeResult:
+        yield Input(placeholder="resolve › a name (T CrB, RS Oph, M31, NGC 6543, Gaia DR3 …, 'ra dec')", id="o-in")
+        with Horizontal(classes="o-row"):
+            yield Static(id="o-id", classes="o-card")
+            yield CanvasView(id="o-alt", classes="o-plot")
+        with Horizontal(classes="o-row"):
+            yield Static(id="o-gaia", classes="o-card")
+            yield CanvasView(id="o-lc", classes="o-plot")
+        with Horizontal(classes="o-row"):
+            yield Static(id="o-ctx", classes="o-card")
+            yield CanvasView(id="o-bin", classes="o-plot")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        for wid, title in (("#o-id", "identity"), ("#o-alt", "tonight · altitude"), ("#o-gaia", "Gaia DR3"),
+                           ("#o-lc", "ZTF light curve · measured"), ("#o-ctx", "in the programmes"),
+                           ("#o-bin", "binary · model")):
+            self.query_one(wid).border_title = title
+        self.view: Dict = {}
+        inp = self.query_one("#o-in", Input)
+        inp.focus()
+        if self.initial:
+            inp.value = self.initial
+            self._go(self.initial)
+
+    @on(Input.Submitted, "#o-in")
+    def _submit(self, ev: Input.Submitted) -> None:
+        if ev.value.strip():
+            self._go(ev.value.strip())
+
+    def _pending(self, wid: str, what: str) -> None:
+        w = self.query_one(wid)
+        if isinstance(w, CanvasView):
+            w.draw_fn = None
+        w.update(Text(f"◌ {what}", style=self.app.pal["dim"]))
+
+    def _go(self, name: str) -> None:
+        self.view = {"query": name}
+        for wid, what in (("#o-id", "resolving (SIMBAD → mirrors)"), ("#o-alt", "waiting for a position"),
+                          ("#o-gaia", "waiting"), ("#o-lc", "waiting"), ("#o-ctx", "waiting"), ("#o-bin", "waiting")):
+            self._pending(wid, what)
+        self._resolve(name)
+
+    @work(thread=True, exclusive=True, group="resolve")
+    def _resolve(self, name: str) -> None:
+        r = model._guard(model.resolve, name)
+        self.app.call_from_thread(self._got_resolve, r)
+
+    def _got_resolve(self, r) -> None:
+        pal = self.app.pal
+        self.view["resolve"] = r
+        t = Text()
+        if "error" in r:
+            t.append(r["error"], style=pal["sig3"])
+            self.query_one("#o-id", Static).update(t)
+            return
+        t.append(r["name"] + "\n", style=f"bold {pal['ink']}")
+        kv(t, "type", f"{r.get('otype') or '?'}  ({r.get('class') or '?'})", pal)
+        kv(t, "ICRS", r["sexa"], pal)
+        kv(t, "deg", f"{r['ra']:.5f} {r['dec']:+.5f}", pal)
+        kv(t, "Galactic", f"l {r['l']:.3f}  b {r['b']:+.3f}", pal)
+        kv(t, "const.", r.get("constellation", ""), pal)
+        kv(t, "match", r.get("match", ""), pal, pal["dim"])
+        self.query_one("#o-id", Static).update(t)
+        ra, dec = r["ra"], r["dec"]
+        self._pending("#o-alt", "computing tonight from the site in .env")
+        self._pending("#o-gaia", "querying Gaia DR3 (ESA → VizieR CDS → VizieR CfA)")
+        self._pending("#o-lc", "querying ZTF (IRSA)")
+        self._pending("#o-ctx", "reading targets, notes, calendar")
+        self._fetch("visibility", lambda: model.visibility(ra, dec))
+        self._fetch("gaia", lambda: model.gaia(ra, dec))
+        self._fetch("ztf", lambda: model.ztf(ra, dec))
+        self._fetch("context", lambda: model.context(r["name"], ra, dec))
+
+    @work(thread=True)
+    def _fetch(self, part: str, fn) -> None:
+        out = model._guard(fn)
+        self.app.call_from_thread(self._got, part, out)
+
+    def _got(self, part: str, d: Dict) -> None:
+        pal = self.app.pal
+        self.view[part] = d
+        if part == "visibility":
+            w = self.query_one("#o-alt", CanvasView)
+            if not d or "error" in d:
+                w.draw_fn = None; w.update(Text(d.get("error", "no site set in .env") if d else "no site", style=pal["dim"]))
+                return
+            h0 = int(d["start_utc"][11:13]) + int(d["start_utc"][14:16]) / 60
+            xs = [(h0 + h) for h in d["hours"]]
+            dark = [a if s < -18 else float("nan") for a, s in zip(d["alt"], d["sun_alt"])]
+            mx = d.get("max_alt_dark")
+            w.border_title = f"tonight · altitude · best in dark {mx:.0f}°" if mx is not None else "tonight · never dark-visible"
+            w.set_draw(lambda c, r: plot([
+                {"x": xs, "y": d["sun_alt"], "kind": "model", "colour": "dim"},
+                {"x": xs, "y": d["alt"], "kind": "line", "colour": "grid"},
+                {"x": xs, "y": dark, "kind": "line", "colour": "accent"},
+                {"x": [xs[0], xs[-1]], "y": [0, 0], "kind": "line", "colour": "dim"}],
+                cols=c, rows=r, ylim=(-30, 90), xlabel="UTC hour (24+ is after midnight) · accent = dark & up · dotted = Sun"))
+        elif part == "gaia":
+            t = Text()
+            if "error" in d:
+                t.append(d["error"], style=pal["dim"])
+            else:
+                t.append(f"DR3 {d['source_id']}\n", style=f"bold {pal['ink']}")
+                kv(t, "sep", f"{d['sep_arcsec']}″  ({d['n_within']} within 3″)", pal)
+                kv(t, "G", f"{d['phot_g_mean_mag']:.3f}" if d.get("phot_g_mean_mag") else "—", pal)
+                kv(t, "BP−RP", f"{d['bp_rp']:.3f}" if d.get("bp_rp") is not None else "—", pal)
+                if d.get("parallax") is not None:
+                    snr = d["parallax"] / d["parallax_error"] if d.get("parallax_error") else 0
+                    kv(t, "ϖ", f"{pm(d['parallax'], d['parallax_error'], 'mas')}  (S/N {snr:.0f})", pal)
+                if d.get("distance_pc"):
+                    kv(t, "1/ϖ", pm(d["distance_pc"], d["distance_err_pc"], "pc"), pal)
+                if d.get("pmra") is not None:
+                    kv(t, "μα*", pm(d["pmra"], d["pmra_error"], "mas/yr"), pal)
+                    kv(t, "μδ", pm(d["pmdec"], d["pmdec_error"], "mas/yr"), pal)
+                ru = d.get("ruwe")
+                if ru is not None:
+                    kv(t, "RUWE", f"{ru:.2f}" + ("  > 1.4: astrometry suspect" if ru > 1.4 else ""), pal,
+                       pal["sig3"] if ru > 1.4 else None)
+                if d.get("radial_velocity"):
+                    kv(t, "RV", pm(d["radial_velocity"], d.get("radial_velocity_error") or 0, "km/s"), pal)
+                kv(t, "var", str(d.get("phot_variable_flag") or "—"), pal)
+                t.append(f"via {d.get('via', '')}" + (" (ESA archive down)" if d.get("fallback_from") else ""), style=pal["dim"])
+            self.query_one("#o-gaia", Static).update(t)
+        elif part == "ztf":
+            w = self.query_one("#o-lc", CanvasView)
+            if "error" in d:
+                w.draw_fn = None; w.update(Text(d["error"], style=pal["dim"]))
+                return
+            col = {"zg": "accent2", "zr": "accent", "zi": "ink"}
+            series = [{"x": b["mjd"], "y": b["mag"], "yerr": b["err"], "colour": col.get(k, "ink"), "kind": "points"}
+                      for k, b in d["bands"].items()]
+            n = " ".join(f"{k} {len(b['mjd'])}" for k, b in d["bands"].items())
+            w.border_title = f"ZTF light curve · measured · {n}" + (" · SATURATED?" if d.get("warning") else "")
+            w.set_draw(lambda c, r: plot(series, cols=c, rows=r, invert_y=True, xlabel="MJD · g blue-ish, r accent"))
+        elif part == "context":
+            t = Text()
+            if "error" in d:
+                t.append(d["error"], style=pal["dim"])
+            else:
+                for tg in d.get("targets", []):
+                    kv(t, "target", f"{tg['tid']} {tg['name']} ({tg['cls']})", pal, pal["accent"])
+                    if tg.get("porb_d"):
+                        kv(t, "P_orb", f"{tg['porb_d']} d", pal)
+                    if tg.get("known_eruptions"):
+                        kv(t, "eruptions", tg["known_eruptions"].replace(";", " "), pal)
+                for m in d.get("mentions", [])[:6]:
+                    kv(t, "mentioned", f"{m['file']} ×{m['count']}", pal)
+                for e in d.get("calendar", [])[:3]:
+                    kv(t, "calendar", f"{countdown(e['days_to_start'])} {e['title'][:50]}", pal, pal["accent"])
+                if not (d.get("targets") or d.get("mentions") or d.get("calendar")):
+                    t.append("not in any programme yet", style=pal["dim"])
+            self.query_one("#o-ctx", Static).update(t)
+            w = self.query_one("#o-bin", CanvasView)
+            b = d.get("binary") if isinstance(d, dict) else None
+            if b:
+                from astropy.time import Time
+                from .wire import orbit_phase
+                ph = orbit_phase(Time.now().jd, b["t0_jd"], b["period_d"]) if b.get("t0_jd") else 0.25
+                w.border_title = f"binary · model · P {b['period_d']} d · q {b['q']:.2f} · i {b['incl_deg']:.0f}°" + \
+                    (f" · φ {ph:.2f}" if b.get("t0_jd") else " · phase unknown")
+                w.set_draw(lambda c, r: Binary(q=b["q"], incl_deg=b["incl_deg"], phase=ph).draw(c, r).runs())
+            else:
+                w.draw_fn = None
+                w.update(Text("no binary model for this object", style=pal["dim"]))
+
+    def action_export(self, kind: str) -> None:
+        if "resolve" not in self.view or "error" in self.view.get("resolve", {}):
+            self.app.notify("resolve an object first", severity="warning")
+            return
+        self.app.notify(f"rendering {kind} …", timeout=4)
+        self._export(kind)
+
+    @work(thread=True)
+    def _export(self, kind: str) -> None:
+        from . import export
+        try:
+            if kind == "lightcurve":
+                p = export.lightcurve(self.view, palette="paper" if self.app.settings["theme"] in ("paper", "plate") else "ink")
+            elif kind == "finding":
+                p = export.finding(self.view)
+            else:
+                b = (self.view.get("context") or {}).get("binary")
+                if not b:
+                    raise ValueError("no binary model for this object")
+                from astropy.time import Time
+                from .wire import orbit_phase
+                ph = orbit_phase(Time.now().jd, b["t0_jd"], b["period_d"]) if b.get("t0_jd") else 0.25
+                p = export.binary(b, ph, self.view["resolve"]["name"])
+            self.app.call_from_thread(self.app.notify, str(p), title=f"{kind} saved", timeout=12)
+            if self.app.settings.get("sound"):
+                chime.play("soft")
+        except Exception as e:  # noqa: BLE001
+            self.app.call_from_thread(self.app.notify, f"{type(e).__name__}: {e}", title=f"{kind} failed",
+                                      severity="error", timeout=10)
+
+
+# =================================================================================================== settings
+class Settings(Screen):
+    BINDINGS = [Binding("escape,q", "app.pop_screen", "back")]
+    ITEMS = [("theme", list(PALETTES)), ("sound", [False, True]), ("splash", [True, False]),
+             ("splash_variant", ["random"] + list(splash.VARIANTS)), ("reduced_motion", [False, True]),
+             ("refresh_s", [60, 120, 300, 900]), ("test_chime", None)]
+
+    def compose(self) -> ComposeResult:
+        yield Static(id="s-head")
+        yield OptionList(id="s-list")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        pal = self.app.pal
+        self.query_one("#s-head", Static).update(Text(" settings · enter cycles a value · saved to data/deck/settings.json",
+                                                      style=pal["dim"]))
+        self._fill()
+        self.query_one("#s-list").focus()
+
+    def _fill(self, keep: int = 0) -> None:
+        pal = self.app.pal
+        ol = self.query_one("#s-list", OptionList)
+        ol.clear_options()
+        for k, opts in self.ITEMS:
+            t = Text()
+            t.append(f"  {k.replace('_', ' '):<18}", style=pal["ink"])
+            if opts is None:
+                t.append("enter plays the alert chime (soft, synthesised)", style=pal["dim"])
+            else:
+                v = self.app.settings.get(k)
+                for o in opts:
+                    t.append(f" {o} ", style=f"bold {pal['bg_inv']} on {pal['accent']}" if o == v else pal["dim"])
+            ol.add_option(Option(t, id=k))
+        ol.highlighted = keep
+
+    @on(OptionList.OptionSelected, "#s-list")
+    def _sel(self, ev) -> None:
+        k = ev.option.id
+        idx = ev.option_index
+        if k == "test_chime":
+            ok = chime.play("alert")
+            self.app.notify("played" if ok else "no audio route found", timeout=3)
+            return
+        opts = dict(self.ITEMS)[k]
+        cur = self.app.settings.get(k)
+        nxt = opts[(opts.index(cur) + 1) % len(opts)] if cur in opts else opts[0]
+        self.app.settings[k] = nxt
+        save_settings(self.app.settings)
+        if k == "theme":
+            self.app.apply_theme(nxt)
+        self._fill(idx)
+
+
+# ======================================================================================================== app
+CSS = """
+Screen { background: $background; color: $foreground; }
+#splash { padding: 1 3; }
+#anim { height: 1fr; }
+#logo { height: 4; margin-top: 1; }
+#crawl { height: 12; }
+#tip { height: 1; }
+#menu { padding: 1 3; }
+#menu-left { width: 3fr; }
+#menu-right { width: 2fr; padding-left: 2; }
+#menu-logo { height: 6; }
+#menu-list { height: auto; max-height: 12; border: none; background: $background; }
+#menu-binary { height: 1fr; min-height: 10; }
+#menu-tonight { height: auto; }
+#c-head, #c-streams { height: 1; padding: 0 1; }
+#c-main { height: 1fr; }
+#c-alerts { width: 3fr; border: round $panel; background: $background; }
+#c-detail-wrap { width: 2fr; border: round $panel; padding: 0 1; }
+#c-bottom { height: 13; }
+#c-binary { width: 34; height: 100%; border: round $panel; }
+#c-tcrb { width: 38; border: round $panel; padding: 0 1; }
+#c-cal { width: 1fr; border: round $panel; padding: 0 1; }
+#o-in { margin: 0 1; border: tall $panel; background: $background; }
+.o-row { height: 1fr; }
+.o-card { width: 2fr; border: round $panel; padding: 0 1; }
+.o-plot { width: 3fr; height: 100%; border: round $panel; }
+#s-list { border: round $panel; background: $background; margin: 1 2; }
+#s-head { height: 1; padding: 0 1; margin-top: 1; }
+OptionList > .option-list--option-highlighted { background: $boost; }
+"""
+
+
+class Deck(App):
+    CSS = CSS
+    TITLE = "celestrium deck"
+    BINDINGS = [Binding("ctrl+q", "quit", "quit", show=False), Binding("f2", "settings", "settings", show=False)]
+
+    def __init__(self, start: str = "", obj: str = ""):
+        super().__init__()
+        self.settings = load_settings()
+        self.start, self.obj = start, obj
+        for name, P in PALETTES.items():
+            dark = name not in ("paper", "plate")
+            self.register_theme(Theme(name=f"cel-{name}", primary=P["acc"], secondary=P["acc2"], accent=P["acc"],
+                                      foreground=P["ink"], background=P["bg"], surface=P["bg"], panel=P["dim"],
+                                      boost=P["grid"], dark=dark, warning=P["acc"], error=SEM[name]["sig3"],
+                                      success=P["acc2"]))
+        self.apply_theme(self.settings.get("theme", "ink"), refresh=False)
+
+    def apply_theme(self, name: str, refresh: bool = True) -> None:
+        if name not in PALETTES:
+            name = "ink"
+        self.pal = colours(name)
+        self.pal["bg_inv"] = PALETTES[name]["bg"]
+        self.theme = f"cel-{name}"
+        if refresh:
+            for w in self.screen.query(CanvasView):
+                w.redraw()
+            self.notify(f"theme: {name} (open screens re-colour on next refresh)", timeout=3)
+
+    def on_mount(self) -> None:
+        if self.start == "object":
+            self.push_screen(Menu()); self.push_screen(ObjectScreen(self.obj))
+        elif self.start == "console":
+            self.push_screen(Menu()); self.push_screen(Console())
+        elif self.settings.get("splash", True):
+            self.push_screen(Splash())
+        else:
+            self.push_screen(Menu())
+
+    def action_settings(self) -> None:
+        self.push_screen(Settings())
+
+    def action_wallpaper(self) -> None:
+        self.make_wallpaper()
+
+    def make_wallpaper(self) -> None:
+        self.notify("painting a 3840×2160 wallpaper …", timeout=5)
+        self._wallpaper()
+
+    @work(thread=True, group="wallpaper")
+    def _wallpaper(self) -> None:
+        from . import export
+        try:
+            p = export.wallpaper()
+            self.call_from_thread(self.notify, str(p), title="wallpaper saved", timeout=12)
+        except Exception as e:  # noqa: BLE001
+            self.call_from_thread(self.notify, f"{type(e).__name__}: {e}", title="wallpaper failed", severity="error")
+
+
+def run(start: str = "", obj: str = "") -> None:
+    Deck(start=start, obj=obj).run()
