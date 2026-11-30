@@ -1,0 +1,13 @@
+{
+  "name": "celestrium",
+  "version": "0.1.0-dev.0",
+  "pythonVersion": "0.1.0.dev0",
+  "description": "A terminal instrument for the night sky (launcher for the Python package celestrium-deck).",
+  "keywords": ["astronomy", "terminal", "tui", "sky", "observing", "cli"],
+  "homepage": "https://astro.subsurfaces.net",
+  "license": "MIT",
+  "author": "Leon Patrick Morgan",
+  "bin": { "celestrium": "bin/celestrium.js" },
+  "files": ["bin/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" }
+}

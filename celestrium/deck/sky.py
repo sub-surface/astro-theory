@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, REPO, read_settings
 
 
 @dataclass
@@ -23,9 +23,18 @@ class Site:
 
 
 def site() -> Optional[Site]:
+    """The observer: Settings first (stored only in the local settings file), then the repo's .env."""
+    s = read_settings().get("site")
+    if isinstance(s, dict):
+        try:
+            return Site(str(s.get("name") or "here"), float(s["lat"]), float(s["lon"]), float(s.get("height", 0)))
+        except (KeyError, TypeError, ValueError):
+            pass
+    if REPO is None:
+        return None
     try:
         from dotenv import load_dotenv
-        load_dotenv(ROOT / ".env")
+        load_dotenv(REPO / ".env")
     except ImportError:
         pass
     try:
@@ -116,3 +125,42 @@ def altitude_curve(ra: float, dec: float, s: Optional[Site] = None, start: Optio
     best = float(np.max(np.where(dark, alt, -90))) if dark.any() else None
     return {"start_utc": start.strftime("%Y-%m-%d %H:%M"), "hours": hrs.tolist(), "alt": np.round(alt, 2).tolist(),
             "sun_alt": np.round(salt, 2).tolist(), "max_alt_dark": None if best is None or best < -89 else round(best, 1)}
+
+
+def parse_site(text: str, decimals: int = 2) -> Optional[dict]:
+    """'lat, lon[, height_m][, name]' -> a settings dict, rounded to `decimals` places (2 = about 1 km: plenty for
+    altitudes, coarse enough that a shared settings file or screenshot does not pin a home address). Accepts
+    N/S/E/W suffixes ('51.48N, 0.01W'). Returns None for blank input (which clears the site); raises ValueError
+    for anything it cannot read."""
+    import re
+    parts = [p.strip() for p in text.replace(";", ",").split(",") if p.strip()]
+    if not parts:
+        return None
+    if len(parts) == 1:                               # '51.48N 0.01W' or '51.48 -0.01'
+        parts = parts[0].split()
+
+    def coord(s: str, pos: str, neg: str, lim: float) -> float:
+        m = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)\s*([A-Za-z]?)", s.strip())
+        if not m:
+            raise ValueError(f"not a coordinate: {s!r}")
+        v, h = float(m.group(1)), m.group(2).upper()
+        if h and h not in (pos, neg):
+            raise ValueError(f"unexpected hemisphere {h!r} in {s!r}")
+        v = -abs(v) if h == neg else v
+        if abs(v) > lim:
+            raise ValueError(f"{s!r} is out of range (±{lim:g})")
+        return round(v, decimals)
+
+    if len(parts) < 2:
+        raise ValueError("need at least 'lat, lon'")
+    out = {"lat": coord(parts[0], "N", "S", 90), "lon": coord(parts[1], "E", "W", 180), "height": 0.0, "name": "here"}
+    rest = parts[2:]
+    if rest:
+        try:
+            out["height"] = round(float(rest[0].rstrip("m ")), 0)
+            rest = rest[1:]
+        except ValueError:
+            pass
+    if rest:
+        out["name"] = " ".join(rest)[:24]
+    return out

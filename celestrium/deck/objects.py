@@ -139,7 +139,7 @@ class ObjectScreen(Screen):
         if part == "visibility":
             w = self.query_one("#o-alt", CanvasView)
             if not d or "error" in d:
-                w.draw_fn = None; w.update(Text(d.get("error", "no site set in .env") if d else "no site", style=pal["dim"]))
+                w.draw_fn = None; w.update(Text(d.get("error", "no site set (settings → site)") if d else "no site", style=pal["dim"]))
                 return
             h0 = int(d["start_utc"][11:13]) + int(d["start_utc"][14:16]) / 60
             xs = [(h0 + h) for h in d["hours"]]

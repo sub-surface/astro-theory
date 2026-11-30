@@ -34,7 +34,7 @@ from textual.widgets.option_list import Option
 from . import chime, model, splash
 from .braille import plot, sparkline
 from .export import PALETTES
-from .fmt import countdown, pm
+from .fmt import clock, clock_range, countdown, pm  # noqa: F401
 from .wire import TCRB, Binary
 from .ui import (ROOT, SETTINGS, DEFAULTS, SEM, load_settings, save_settings, colours, runs_text,  # noqa: F401
                  CanvasView, kv, MENU, KEYS)
@@ -172,7 +172,7 @@ class Menu(Screen):
             kv(t, "sun", f"{s['sun_alt']:+.1f}°  {s['twilight']}", pal)
             kv(t, "moon", f"{s['moon_glyph']} {s['moon_illum'] * 100:.0f}% {'waxing' if s['moon_waxing'] else 'waning'}", pal)
             if s.get("dark_window_utc"):
-                kv(t, "dark", "–".join(s["dark_window_utc"]) + " UTC", pal)
+                kv(t, "dark", clock_range(*s["dark_window_utc"]), pal)
         n = (cal or {}).get("next")
         if n:
             title = n["title"] if len(n["title"]) <= 44 else n["title"][:43] + "…"
@@ -231,6 +231,8 @@ Screen { background: $background; color: $foreground; }
 .o-plot { width: 3fr; height: 100%; border: round $panel; }
 #s-list { border: round $panel; background: $background; margin: 1 2; }
 #s-head { height: 1; padding: 0 1; margin-top: 1; }
+#s-site { margin: 0 2; }
+#s-note { height: auto; padding: 0 1; }
 #k-head { height: 1; padding: 0 1; }
 #g-main { height: 1fr; }
 #g-list { width: 52; border: round $panel; background: $background; }

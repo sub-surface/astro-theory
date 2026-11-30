@@ -44,3 +44,6 @@ site/public/calendar.ics
 site/src/generated/
 site/src/pages/notes/
 site/src/pages/watch/
+
+# the installed deck's snapshot (scripts/infra/deck_snapshot.py; built before packaging)
+celestrium/deck/snapshot/

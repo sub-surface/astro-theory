@@ -25,7 +25,7 @@ from textual.widgets.option_list import Option
 from . import chime, model, splash
 from .braille import plot, sparkline
 from .export import PALETTES
-from .fmt import countdown, pm
+from .fmt import clock, clock_range, countdown, pm  # noqa: F401
 from .wire import TCRB, Binary
 from .ui import CanvasView  # noqa: F401
 from .objects import ObjectScreen
@@ -149,12 +149,12 @@ class SkyScreen(Screen):
         n = sum(1 for t in d["targets"] if t["cls"] in show and t["alt"] > 0)
         t = Text()
         t.append(" SKY ", style=f"bold {pal['bg_inv']} on {pal['ink']}")
-        t.append(f"  {d['site']}  {d['utc']} UTC  LST {d['lst']}", style=pal["ink"])
+        t.append(f"  {d['site']}  {clock(d['utc'], '%Y-%m-%d %H:%M')}  LST {d['lst']}", style=pal["ink"])
         t.append(f"   ☉ {d['sun']['alt']:+.0f}°   ☾ {d['moon']['alt']:+.0f}°   {n} {name} above the horizon",
                  style=pal["dim"])
         self.query_one("#k-head", Static).update(t)
         live = abs((self.when.timestamp() - time.time())) < 120
-        self.query_one("#k-map").border_title = ("sky now" if live else "sky at " + d["utc"][11:] + " UTC") + \
+        self.query_one("#k-map").border_title = ("sky now" if live else "sky at " + clock(d["utc"])) + \
             " · zenith centre · north up, east left · rings 0° 30° 60°"
         self.query_one("#k-map", CanvasView).set_draw(lambda c, r: planisphere(d, c, r, show))
         k = Text()
@@ -181,7 +181,7 @@ class SkyScreen(Screen):
         if "error" in d:
             t.append(d["error"], style=pal["dim"])
         else:
-            t.append(f"dark {d['dark_utc'][0]}–{d['dark_utc'][1]} UTC · above 30°\n\n", style=pal["dim"])
+            t.append(f"dark {clock_range(*d['dark_utc'])} · above 30°\n\n", style=pal["dim"])
             for x in d["targets"]:
                 g, st = CLASS_STYLE.get(x["cls"], ("·", "dim"))
                 t.append(f"{g} ", style=pal[st]); t.append(f"{x['name'][:16]:<17}", style=pal["ink"])

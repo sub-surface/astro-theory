@@ -25,8 +25,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-EXPORTS = ROOT / "data" / "deck" / "exports"
+from .paths import ROOT, CACHE, EXPORTS as _EXPORTS  # noqa: F401
+EXPORTS = _EXPORTS
 MODES = ["dither", "tone", "true"]
 BASE_MAX = 1000
 
@@ -49,7 +49,7 @@ def _maxpool(a: np.ndarray, k: int) -> np.ndarray:
     return a.reshape(H // k, k, W // k, k, a.shape[2]).max(axis=(1, 3))
 
 
-THUMBS = ROOT / "data" / "deck" / "cache" / "thumbs"
+THUMBS = CACHE / "thumbs"
 
 
 def _thumb_path(path: str, mtime: float) -> Path:

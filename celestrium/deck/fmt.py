@@ -82,3 +82,37 @@ def countdown(days: float) -> str:
     if days < 60:
         return f"T−{days:.0f}d"
     return f"T−{days / 30.4:.0f}mo"
+
+
+# ------------------------------------------------------------------------------------------------- clock
+def _clock_mode() -> str:
+    from .paths import read_settings
+    return "local" if read_settings().get("clock") == "local" else "utc"
+
+
+def clock(utc, fmt: str = "%H:%M", mode: Optional[str] = None) -> str:
+    """A UTC time for display: unchanged with the zone suffix in UTC mode, converted to the machine's zone in local
+    mode. `utc` is a datetime, a "YYYY-MM-DD HH:MM" string or a bare "HH:MM" (taken as today, UTC). Models and the
+    agent protocol stay in UTC; only the screen converts."""
+    from datetime import datetime, timezone
+    mode = mode or _clock_mode()
+    if isinstance(utc, str):
+        s = utc.strip()
+        if len(s) <= 5:
+            d = datetime.now(timezone.utc)
+            h, m = (int(x) for x in s.split(":"))
+            utc = d.replace(hour=h % 24, minute=m, second=0, microsecond=0)
+        else:
+            utc = datetime.strptime(s[:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    if utc.tzinfo is None:
+        utc = utc.replace(tzinfo=timezone.utc)
+    if mode == "local":
+        loc = utc.astimezone()
+        return loc.strftime(fmt) + " " + (loc.tzname() or "local")
+    return utc.strftime(fmt) + " UTC"
+
+
+def clock_range(a: str, b: str, mode: Optional[str] = None) -> str:
+    """'HH:MM–HH:MM ZONE' for a pair of UTC 'HH:MM' strings."""
+    x, y = clock(a, mode=mode), clock(b, mode=mode)
+    return x.rsplit(" ", 1)[0] + "–" + y

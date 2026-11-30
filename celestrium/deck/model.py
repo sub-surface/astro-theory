@@ -17,7 +17,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, CACHE as _CACHE, HEALTH as _HEALTH, REPO
 ALERTS = ROOT / "data" / "alerts"
 WATCHLIST = ROOT / "celestrium" / "watchlist.json"
 SOURCES = ROOT / "celestrium" / "sources.json"
@@ -33,6 +33,8 @@ def _guard(fn, *a, **k):
 
 
 def _git(*args) -> str:
+    if REPO is None:                                  # an installed deck must not report whatever repo it sits in
+        return ""
     try:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=5).stdout.strip()
     except Exception:  # noqa: BLE001
@@ -63,6 +65,8 @@ def streams(now: Optional[float] = None) -> List[Dict]:
 
 
 def keys() -> Dict[str, bool]:
+    if REPO is None:                                  # API keys are a repo-mode concern; the public deck needs none
+        return {}
     try:
         from dotenv import load_dotenv
         load_dotenv(ROOT / ".env")
@@ -178,6 +182,14 @@ def tcrb() -> Dict:
 
 
 def repo() -> Dict:
+    if REPO is None:                                  # installed: the snapshot's feed (what the site publishes)
+        try:
+            f = json.loads((ROOT / "feed.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            f = {}
+        return {"commit": f.get("commit", ""), "dirty": 0, "unpushed": 0, "ledger": f.get("ledger", {}),
+                "notes": f.get("notes", 0), "watch": f.get("watch", 0), "latest_watch": f.get("latest_watch"),
+                "snapshot_utc": f.get("generated_utc"), "site": f.get("site")}
     led = {}
     lp = ROOT / "docs" / "ledger.md"
     if lp.exists():
@@ -370,7 +382,7 @@ def visibility(ra: float, dec: float) -> Dict:
 
 
 # ------------------------------------------------------------------------------------------------- cache
-CACHE = ROOT / "data" / "deck" / "cache"
+CACHE = _CACHE
 TTL_DAYS = {"resolve": 30, "gaia_dr3": 3650, "ztf": 3}      # DR3 never changes; ZTF grows nightly
 
 
@@ -394,7 +406,7 @@ def cached(kind: str, key: str, fn, refresh: bool = False):
     return d
 
 
-HEALTH = ROOT / "data" / "deck" / "health.jsonl"
+HEALTH = _HEALTH
 
 
 def _simbad_server() -> str:
@@ -503,7 +515,7 @@ def tonight(min_alt: float = 30.0, cls: Optional[str] = None, limit: int = 40) -
     from . import sky
     s = sky.site()
     if s is None:
-        return {"error": "no observing site in .env (OBS_LAT, OBS_LON)"}
+        return {"error": "no observing site (settings → site, or OBS_LAT/OBS_LON in .env)"}
     rows = []
     with open(TARGETS, encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -558,7 +570,7 @@ def sky_at(when: Optional[datetime] = None, min_alt: float = 0.0) -> Dict:
     from . import sky
     s = sky.site()
     if s is None:
-        return {"error": "no observing site in .env"}
+        return {"error": "no observing site (settings → site)"}
     when = when or datetime.now(timezone.utc)
     t = Time(when)
     lst = float(t.sidereal_time("apparent", longitude=s.lon * u.deg).deg)

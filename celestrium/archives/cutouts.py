@@ -28,7 +28,17 @@ set_timeout(SkyView, 60)   # SkyView renders cutouts server-side; allow longer
 set_timeout(hips2fits, 60)
 set_timeout(Simbad)
 
-OUT = Path(__file__).resolve().parent.parent / "data" / "cutouts"
+def _out() -> Path:
+    try:                                              # an installed deck writes cutouts to the user cache
+        from celestrium.deck import paths
+        if paths.REPO is None:
+            return paths.CACHE / "cutouts"
+    except Exception:  # noqa: BLE001
+        pass
+    return Path(__file__).resolve().parent.parent / "data" / "cutouts"
+
+
+OUT = _out()
 
 # Deep optical colour HiPS by declination footprint, best first. The whole point:
 # don't hand back low-res all-sky DSS2 when a deep survey covers this patch. See

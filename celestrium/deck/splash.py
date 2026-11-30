@@ -20,7 +20,7 @@ from typing import Callable, Dict, List, Tuple
 
 from .braille import Canvas, mollweide
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, REPO
 
 LOGO = [
     "┌─┐┌─┐┬  ┌─┐┌─┐┌┬┐┬─┐┬┬ ┬┌┬┐",
@@ -182,6 +182,8 @@ def pick(rng: random.Random, fixed: str = "random") -> str:
 
 # ---------------------------------------------------------------------------------------------- boot crawl
 def _run(args, timeout=4) -> str:
+    if REPO is None and args and args[0] == "git":
+        return ""
     try:
         return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=timeout).stdout.strip()
     except Exception:  # noqa: BLE001
@@ -257,7 +259,7 @@ def checks() -> List[Callable[[], Tuple[str, str, bool]]]:
         from . import sky as S
         s = S.now()
         if not s.get("site"):
-            return "sky", "no site in .env", False
+            return "sky", "no site yet (settings → site)", False
         return "sky", f"LST {s['lst']} · sun {s['sun_alt']:+.0f}° {s['twilight']} · moon {s['moon_glyph']} {s['moon_illum']*100:.0f}%", True
 
     def nxt():
@@ -269,6 +271,8 @@ def checks() -> List[Callable[[], Tuple[str, str, bool]]]:
         t = n["title"] if len(n["title"]) <= 46 else n["title"][:45] + "…"
         return "next", f"{t} · T−{n['days_to_start']}d", True
 
+    if REPO is None:                                  # installed: only what an installed deck can know
+        return [py, ledger, targets, gpu, sky, nxt]
     return [py, git, ledger, targets, streams, alerts, keys, desi, gpu, sky, nxt]
 
 

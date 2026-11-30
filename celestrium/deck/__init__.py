@@ -18,3 +18,5 @@ Layout:
     images.py     image widget, viewer, gallery     prefs.py  Settings
     braille.py wire.py sky.py fmt.py export.py imageview.py chime.py splash.py: pure helpers
 """
+
+__version__ = "0.1.0.dev0"

@@ -16,8 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Optional
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data" / "deck" / "exports"
+from .paths import ROOT, CACHE, EXPORTS
+OUT = EXPORTS
 SKY = ROOT / "site" / "src" / "data" / "sky.json"
 
 PALETTES = {
@@ -120,7 +120,7 @@ def finding(view: Dict, path: Optional[str] = None, fov_arcmin: float = 6.0, sur
     return p
 
 
-BSC = ROOT / "data" / "deck" / "cache" / "bsc.npz"
+BSC = CACHE / "bsc.npz"
 
 
 def bright_stars():

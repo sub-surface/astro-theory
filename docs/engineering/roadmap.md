@@ -515,11 +515,52 @@ Standalone binaries (PyInstaller, about 150 MB) are the fallback if the launcher
 5. Run CI, publish to TestPyPI, and run a private beta with 2–3 people.
 6. Release 0.1.0.
 
-**Leon decides before step 1**:
-- the names;
-- whether the public deck shows *our* programmes (a window on the research) or is a generic observing deck;
-- whether the GitHub repo is public;
-- who owns the PyPI and npm accounts (2FA and trusted publishing need the account holder).
+**Decided (Leon, 2026-11-30)**:
+- Names: `celestrium` on npm, `celestrium-deck` on PyPI.
+- A *general* tool, with customisation and localisation designed around privacy. The Celestrium programmes appear
+  as one feed inside it.
+- The repo stays private. The wheel ships the deck's source, which is normal for Python. npm provenance needs a
+  public repo, so we skip it.
+- npm is on Leon's account. The stored token returned 401 on 2026-11-30, so it needs a `npm login` before
+  publishing.
+
+**Progress 2026-11-30 (steps 1, 3 and 4 done locally, nothing published)**:
+- `deck/paths.py`: repo and public modes; `CELESTRIUM_DECK_PUBLIC=1` previews public mode from a checkout.
+  - Every write now goes to STATE/CACHE, including the SIMBAD mirror memory and the cutouts.
+  - `.env`, keys, git and alert polling are repo-mode only.
+- The site is set under Settings → site, rounded to 0.01° and stored only locally. There is a clock setting
+  (UTC/local); models and the agent protocol stay in UTC.
+- scipy is gone from the deck: the chime uses numpy FFT convolution, tested equal to `lfilter`/`fftconvolve`.
+- `scripts/infra/deck_snapshot.py` builds a 246 kB snapshot of what the site already publishes: calendar,
+  T CrB, sky targets, ledger counts, latest watch post.
+- `scripts/infra/build_deck.py [--check]` stages only the deck plus net, alerts and archives.
+  - It refuses to build if private-looking files get staged.
+  - It builds a 175 kB wheel, then installs it into a fresh uv venv and runs `--selftest` from an empty folder.
+    That passed; a live `--json object "T CrB"` from that venv resolved and fetched Gaia.
+- `packaging/npm`: a 3 kB launcher (`uvx`, then `pipx`; otherwise it prints how to install uv and downloads
+  nothing itself). Tested end to end against the local wheel.
+
+**Still to do**:
+- Step 2b: live feed. `site/scripts/sync.mjs` already parses the ledger, watchlist and watch posts, so it should
+  emit `/deck/feed.json`, and the deck should refresh from it, with the snapshot as fallback.
+- Generalise the programme-specific panels: the console's alerts and streams are empty in public mode, so give
+  public users a "tonight" and "watchlist" console instead.
+- A user watchlist: their own named objects in the settings folder.
+- Localisation:
+  - units (°/hms, km/s);
+  - date formats;
+  - strings collected in one table so translations are possible later.
+- CI matrix, TestPyPI, a beta with 2–3 people, then 0.1.0.
+
+**Website port (Leon's idea, 2026-11-30)**:
+- Anything deterministic (sky tonight, planisphere, altitudes, Moon, twilight, T CrB phase) can run *in the
+  browser* with no requests at all, e.g. with astronomy-engine (MIT). That beats weekly batches, and a typed or
+  geolocated site never leaves the device.
+- Weekly batches fit the archive-backed parts: per-target Gaia (one-off; DR3 never changes, DR4 once) and ZTF/AAVSO
+  light-curve summaries for the 1,315 catalogue targets.
+  - Run them as a scheduled job (the existing Task Scheduler job, or Actions cron) and publish static JSON.
+  - The same JSON doubles as the deck's feed: one pipeline, two surfaces.
+- Free-text object lookup in the browser depends on the archives' CORS headers. Check before promising it.
 
 Publishing is outward-facing, so nothing is published without Leon's go.
 

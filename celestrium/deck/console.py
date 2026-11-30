@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import random
 import time
+from datetime import datetime, timezone
 import webbrowser
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
@@ -25,7 +26,7 @@ from textual.widgets.option_list import Option
 from . import chime, model, splash
 from .braille import plot, sparkline
 from .export import PALETTES
-from .fmt import countdown, pm
+from .fmt import clock, clock_range, countdown, pm  # noqa: F401
 from .wire import TCRB, Binary
 from .ui import CanvasView, kv  # noqa: F401
 from .objects import ObjectScreen
@@ -189,7 +190,7 @@ class Console(Screen):
         t = Text()
         t.append(" CELESTRIUM ", style=f"bold {pal['bg_inv']} on {pal['ink']}")
         t.append("  console   ", style=pal["dim"])
-        t.append(time.strftime("%a %d %b %Y  %H:%M", time.gmtime()) + " UTC", style=pal["ink"])
+        t.append(clock(datetime.now(timezone.utc), "%a %d %b %Y  %H:%M"), style=pal["ink"])
         if s.get("site"):
             t.append(f"   LST {s['lst']}", style=pal["ink"])
             t.append(f"   ☉ {s['sun_alt']:+.0f}° {s['twilight']}", style=pal["dim"])
@@ -297,6 +298,11 @@ class Console(Screen):
         self.app.push_screen(ObjectScreen())
 
     def action_poll(self) -> None:
+        from .paths import REPO
+        if REPO is None:                              # the poller writes into a checkout's data/alerts
+            self.app.notify("alert polling runs from a Celestrium checkout; the installed deck reads the snapshot",
+                            title="poll", timeout=6)
+            return
         self.app.notify("polling feeds (GCN listens up to 4 min) …", title="poll", timeout=6)
         self._poll()
 

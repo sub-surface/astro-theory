@@ -21,8 +21,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-DIR = ROOT / "data" / "deck" / "sounds"
+from .paths import ROOT, SOUNDS  # noqa: F401
+DIR = SOUNDS
 SR = 44100
 PARTIALS = [(1.0, 1.0, 1.0), (2.32, 0.42, 0.55), (4.25, 0.20, 0.32), (6.63, 0.09, 0.2), (9.38, 0.04, 0.13)]
 #           (frequency ratio, amplitude, decay time as a fraction of the note's base decay)
@@ -47,10 +47,19 @@ def _note(f0: float, dur: float, base_decay: float, detune: float) -> np.ndarray
     return y
 
 
+def _fftconv(x: np.ndarray, h: np.ndarray) -> np.ndarray:
+    """Full linear convolution via the FFT (numpy only, so the deck needs no scipy)."""
+    n = len(x) + len(h) - 1
+    m = 1 << (n - 1).bit_length()
+    return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(h, m), m)[:n]
+
+
 def _lowpass(x: np.ndarray, fc: float) -> np.ndarray:
-    from scipy.signal import lfilter
+    """One-pole low-pass y[n] = (1-a) x[n] + a y[n-1], applied as its impulse response (1-a) a^n, truncated
+    where it falls below 1e-9."""
     a = np.exp(-2 * np.pi * fc / SR)
-    return lfilter([1 - a], [1, -a], x)
+    h = (1 - a) * a ** np.arange(int(np.ceil(np.log(1e-9) / np.log(a))) + 1)
+    return _fftconv(x, h)[: len(x)]
 
 
 def render(name: str) -> np.ndarray:
@@ -68,8 +77,7 @@ def render(name: str) -> np.ndarray:
         ir = rng.standard_normal(len(ir_t)) * np.exp(-ir_t / 0.32)
         ir = _lowpass(ir, 3500)
         ir /= np.sqrt(np.sum(ir ** 2))
-        from scipy.signal import fftconvolve
-        wet = fftconvolve(out[:, ch], ir)[: len(out)]
+        wet = _fftconv(out[:, ch], ir)[: len(out)]
         out[:, ch] = _lowpass(0.78 * out[:, ch] + 0.22 * wet, 5200)
     fade = int(0.3 * SR)
     out[-fade:] *= np.linspace(1, 0, fade)[:, None]

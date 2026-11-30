@@ -97,3 +97,21 @@ def test_palette_offers_deck_themes_not_textuals(deck):
             mine = [t for t, _, _ in provider._commands()]
             assert sum(t.startswith("theme:") for t in mine) == 5
     asyncio.run(go())
+
+
+def test_settings_site_field_rounds_and_saves(deck):
+    from celestrium.deck.prefs import Settings
+    i = [k for k, _ in Settings.ITEMS].index("site")
+    typed = list("51.47793N, 0.00147W")
+    name, site = drive(deck, "", ["escape", "s"] + ["down"] * i + ["enter"] + typed + ["enter"],
+                       probe=lambda app: app.settings.get("site"))
+    assert name == "Settings"
+    assert site == {"lat": 51.48, "lon": -0.0, "height": 0.0, "name": "here"}
+
+
+def test_settings_escape_closes_site_field_first(deck):
+    from celestrium.deck.prefs import Settings
+    i = [k for k, _ in Settings.ITEMS].index("site")
+    name, shown = drive(deck, "", ["escape", "s"] + ["down"] * i + ["enter", "escape"],
+                        probe=lambda app: app.screen.query_one("#s-site").display)
+    assert name == "Settings" and shown is False

@@ -29,14 +29,14 @@ from .fmt import countdown, pm
 from .wire import TCRB, Binary
 
 
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import ROOT, MODE, SETTINGS as _SETTINGS  # noqa: F401
 
 
-SETTINGS = ROOT / "data" / "deck" / "settings.json"
+SETTINGS = _SETTINGS
 
 
 DEFAULTS = {"theme": "ink", "sound": False, "splash": True, "splash_variant": "random", "reduced_motion": False,
-            "refresh_s": 120, "image_mode": "dither"}
+            "refresh_s": 120, "image_mode": "dither", "clock": "utc", "site": None}
 
 
 # extra semantic colours per palette: bright, significance ramp (sig0 quiet .. sig3 loud)

@@ -23,7 +23,17 @@ from pathlib import Path as _Path
 
 # The last mirror that answered is remembered on disk (24 h), so a new process does not first spend ~15 s timing
 # out on a primary that is still down. After a day the primary is tried first again.
-_OK_FILE = _Path(__file__).resolve().parents[2] / "data" / "cache" / "simbad_mirror.txt"
+def _ok_file() -> _Path:
+    try:                                              # an installed deck keeps it in the user cache, not site-packages
+        from celestrium.deck import paths
+        if paths.REPO is None:
+            return paths.CACHE / "simbad_mirror.txt"
+    except Exception:  # noqa: BLE001
+        pass
+    return _Path(__file__).resolve().parents[2] / "data" / "cache" / "simbad_mirror.txt"
+
+
+_OK_FILE = _ok_file()
 
 
 def _remembered() -> str:
