@@ -49,6 +49,36 @@ def newest(svc) -> str:
     return f"gaiadr{rel[-1]}", names
 
 
+WANT = ("ASTROMETRY", "RADIAL_VELOCITY", "RV")      # substrings of the DataLink retrieval types we fetch
+GUESS = ["EPOCH_ASTROMETRY", "EPOCH_RADIAL_VELOCITY", "EPOCH_RV"]
+
+
+def extra_types(rel: str, sid: int) -> list:
+    """Retrieval types for this source from the DataLink links endpoint, filtered to astrometry and RVs."""
+    try:
+        r = requests.get(DATALINK.replace("/data", "/datalink/links"), timeout=60,
+                         params={"ID": f"Gaia DR{rel[6:]} {sid}"})
+        found = sorted(set(re.findall(r"RETRIEVAL_TYPE=([A-Z_]+)", r.text)))
+        if found:
+            return [k for k in found if any(w in k for w in WANT) and "PHOTOMETRY" not in k]
+    except requests.RequestException:
+        pass
+    return GUESS
+
+
+def datalink_table(kind: str, sid: int, rel: str):
+    from astropy.table import Table
+    r = requests.post(DATALINK, timeout=(30, 600), data={
+        "RETRIEVAL_TYPE": kind, "ID": str(sid), "DATA_STRUCTURE": "INDIVIDUAL", "FORMAT": "csv",
+        "RELEASE": f"Gaia DR{rel[6:]}", "USE_ZIP_ALWAYS": "true"})
+    r.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        files = z.namelist()
+        if not files:
+            raise ValueError(f"empty {kind} response")
+        return Table.read(io.BytesIO(z.read(files[0])), format="ascii.csv")
+
+
 def main():
     import pyvo
     from astropy.coordinates import SkyCoord
@@ -94,12 +124,25 @@ def main():
                 t = Table.read(io.BytesIO(z.read(files[0])), format="ascii.csv")
             missing = DR3_COLS - set(t.colnames)
             if missing:
-                print(slug, "column names differ from DR3; got:", t.colnames[:40])
-                sys.exit("stop: update celestrium.novae.tcrb.load_gaia_epoch for the new datamodel first")
-            t.write(out / f"{slug}_epoch.ecsv", overwrite=True)
+                # keep the raw table and carry on: one renamed column must not cost the other targets
+                t.write(out / f"{slug}_epoch_raw.ecsv", overwrite=True)
+                info["epoch_columns_differ"] = sorted(missing)
+                print(slug, "photometry column names differ from DR3; raw table kept. got:", t.colnames[:40])
+            else:
+                t.write(out / f"{slug}_epoch.ecsv", overwrite=True)
             info["n_epoch_rows"] = len(t)
         except (requests.HTTPError, ValueError, zipfile.BadZipFile) as exc:
             info["epoch_error"] = str(exc)[:200]
+        # New in DR4: epoch astrometry (P4) and epoch radial velocities (P1-P3). Ask DataLink which products this
+        # source has, then fetch each one we want; the names are guessed only if the links service is silent.
+        for kind in extra_types(rel, sid):
+            try:
+                t = datalink_table(kind, sid, rel)
+                t.write(out / f"{slug}_{kind.lower()}.ecsv", overwrite=True)
+                info[f"n_{kind.lower()}"] = len(t)
+                info[f"cols_{kind.lower()}"] = t.colnames[:30]
+            except (requests.RequestException, ValueError, zipfile.BadZipFile) as exc:
+                info[f"{kind.lower()}_error"] = str(exc)[:160]
         man["targets"][slug] = info
         print(slug, info)
     (out / "manifest.json").write_text(json.dumps(man, indent=1))

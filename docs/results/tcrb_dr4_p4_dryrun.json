@@ -1,0 +1,64 @@
+{
+ "run": "2026-11-30T18:17+00:00",
+ "prediction": "P4",
+ "label": "SYNTHETIC VALIDATION (not a result)",
+ "transits": 90,
+ "cases": {
+  "predicted_0.5mas": [
+   {
+    "sigma_mas": 0.1,
+    "held_fraction": 1.0
+   },
+   {
+    "sigma_mas": 0.2,
+    "held_fraction": 1.0
+   },
+   {
+    "sigma_mas": 0.3,
+    "held_fraction": 1.0
+   }
+  ],
+  "no_orbit": [
+   {
+    "sigma_mas": 0.1,
+    "held_fraction": 0.0
+   },
+   {
+    "sigma_mas": 0.2,
+    "held_fraction": 0.0
+   },
+   {
+    "sigma_mas": 0.3,
+    "held_fraction": 0.0
+   }
+  ],
+  "low_0.15mas": [
+   {
+    "sigma_mas": 0.1,
+    "held_fraction": 0.0
+   },
+   {
+    "sigma_mas": 0.2,
+    "held_fraction": 0.04
+   },
+   {
+    "sigma_mas": 0.3,
+    "held_fraction": 0.1
+   }
+  ],
+  "high_1.0mas": [
+   {
+    "sigma_mas": 0.1,
+    "held_fraction": 0.0
+   },
+   {
+    "sigma_mas": 0.2,
+    "held_fraction": 0.0
+   },
+   {
+    "sigma_mas": 0.3,
+    "held_fraction": 0.0
+   }
+  ]
+ }
+}
