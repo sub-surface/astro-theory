@@ -1,0 +1,67 @@
+---
+// Status of every research thread, generated at build from docs/ledger.md, docs/programmes/*.md and docs/notes/.
+import Base from '../layouts/Base.astro';
+import LEDGER from '../generated/ledger.json';
+import PROGRAMMES from '../generated/programmes.json';
+import NOTES from '../generated/notes.json';
+
+const byId = Object.fromEntries(LEDGER.map((r: any) => [r.id, r]));
+const programmes = [...PROGRAMMES].sort((a: any, b: any) => a.id.localeCompare(b.id));
+const order: Record<string, number> = { ok: 0, plan: 1, rerun: 2, syn: 3, no: 4 };
+const label: Record<string, string> = { ok: 'sound', plan: 'planned', rerun: 'needs rerun', syn: 'synthetic only', no: 'withdrawn' };
+const notesFor = (pid: string) => (NOTES as any[]).filter((n) => (n.programme || '').startsWith(pid));
+const counts: Record<string, number> = {};
+for (const r of LEDGER as any[]) counts[r.cls] = (counts[r.cls] || 0) + 1;
+const clip = (s: string, n = 220) => (s && s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + ' …' : s);
+---
+
+<Base title="Threads" description="Every Celestrium research thread and experiment with its current status, generated from the repository at build time.">
+  <p class="small"><a href="/">Celestrium</a></p>
+  <h1>Threads</h1>
+  <p>
+    Every experiment and open thread, by programme, with its audited status. Only rows marked <span class="st ok">&nbsp;sound&nbsp;</span>
+    are findings; the rest are plans, or older results awaiting a principled rerun. This page is rebuilt from
+    <code>docs/ledger.md</code> and <code>docs/programmes/</code> on every deploy.
+  </p>
+  <p class="small">
+    {Object.keys(order).filter((k) => counts[k]).map((k) => <span class={`st ${k}`}>&nbsp;{counts[k]} {label[k]}&nbsp;</span>)}
+  </p>
+
+  {programmes.map((p: any) => {
+    const rows = p.experiments.map((e: string) => byId[e]).filter(Boolean)
+      .sort((a: any, b: any) => (order[a.cls] ?? 9) - (order[b.cls] ?? 9));
+    const ns = notesFor(p.id);
+    return (
+      <section>
+        <h2 id={p.id}>{p.id} · {p.title}</h2>
+        <p class="small">status: {p.status} · <a href={p.url}>programme page</a></p>
+        {ns.length > 0 && (
+          <ul>{ns.map((n: any) => <li><a href={`/notes/${n.slug}/`}><b>{n.title}</b></a>{n.verdict && <span class="small"> · {n.verdict}</span>}</li>)}</ul>
+        )}
+        {rows.length > 0 && (
+          <table class="threads-t">
+            <tr><th>exp</th><th>status</th><th>what</th></tr>
+            {rows.map((r: any) => (
+              <tr>
+                <td class="mono"><a href={`/#exp-${r.id}`}>{r.id}</a></td>
+                <td><span class={`st ${r.cls}`}>&nbsp;{label[r.cls] || r.status}&nbsp;</span></td>
+                <td><b>{r.title}</b><br /><span class="small">{clip(r.note)}</span></td>
+              </tr>
+            ))}
+          </table>
+        )}
+        {p.threads.length > 0 && (
+          <>
+            <p><b>Idea threads</b></p>
+            <ul>{p.threads.map((t: any) => <li><b>{t.id}</b> {t.title}</li>)}</ul>
+          </>
+        )}
+      </section>
+    );
+  })}
+  <style>
+    .threads-t { width: 100%; }
+    .threads-t td:first-child { white-space: nowrap; }
+    .mono { font-family: "Courier New", Courier, monospace; }
+  </style>
+</Base>
