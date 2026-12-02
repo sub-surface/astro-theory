@@ -1136,7 +1136,7 @@ export async function startEngine(root: HTMLElement, skyObjects: SkyObj[], direc
         go: () => { set({ map: true }); focus = null; info.hidden = true; flyTo({ kind: 'sun' }, 420, { mode: 'orbit', fov: 60, lat: -28 }); } },
       { text: 'Deep time: the Plough (the Big Dipper) from Earth, running from 100,000 years ago to 100,000 years ahead. Stars move along their measured velocities in straight lines.',
         go: () => { set({ map: false, cons: true }); st.year = NOW() - 1e5; syncTime(); const f = fig('UMa'); if (f) lookAtFigure(f); st.rate = 0; },
-        hold: () => { if (!flight) { st.rate = 25000; rateEl.value = '0'; if (st.year > NOW() + 1e5) { st.year = NOW() - 1e5; } } } },
+        hold: () => { if (!flight) { st.rate = 10000; rateEl.value = '10000'; if (st.year > NOW() + 1e5) { st.year = NOW() - 1e5; } } } },
       { text: 'That is the tour. Everything here is a catalogue entry or a stated model; the table under the view says which. Search for any star, planet or system, or drag and scroll to wander.',
         go: () => { st.rate = 0; st.year = NOW(); syncTime(); set({ cons: false, map: false }); earthSky(); } },
     ];

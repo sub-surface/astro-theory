@@ -33,14 +33,22 @@ TARGETS = {  # slug: SIMBAD name (resolved at run time; coordinates moved to the
 DR3_COLS = {"g_transit_time", "g_transit_mag", "bp_obs_time", "bp_mag", "rp_obs_time", "rp_mag"}
 
 
-def archive_open() -> bool:
-    """Before a release the archive serves an HTML splash page in place of TAP results (seen 2026-11-27)."""
+def archive_state() -> str:
+    """'open', 'busy' or 'closed'. Before a release the archive serves an HTML splash page in place of TAP results
+    (seen 2026-11-27); on release day it answers with an HTML 'SERVICE ERROR - 429' page when the anonymous job queue
+    (50 jobs, shared by every anonymous user) is full (seen 2026-12-02)."""
     try:
         r = requests.get(TAP + "/sync", timeout=30, params={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv",
                                                            "QUERY": "SELECT TOP 1 source_id FROM gaiadr3.gaia_source"})
-        return r.ok and r.text.lstrip().startswith("source_id")
     except requests.RequestException:
-        return False
+        return "closed"
+    if r.ok and r.text.lstrip().startswith("source_id"):
+        return "open"
+    return "busy" if r.status_code == 429 or "429" in r.text or "maximum number of jobs" in r.text else "closed"
+
+
+def archive_open() -> bool:
+    return archive_state() == "open"
 
 
 def newest(svc) -> str:
@@ -87,7 +95,10 @@ def main():
     ap.add_argument("--discover", action="store_true")
     ap.add_argument("--release")
     a = ap.parse_args()
-    if not archive_open():
+    state = archive_state()
+    if state == "busy":
+        sys.exit("Gaia archive is up but its anonymous job queue is full (429). Retry in 15-30 min; don't loop faster.")
+    if state != "open":
         sys.exit("Gaia archive is closed (pre-release splash page or down). DR4 opens 2 Dec 2026 12:00 CET; retry then.")
     svc = pyvo.dal.TAPService(TAP)
     rel, names = newest(svc)

@@ -1,6 +1,6 @@
 # P1 · Cosmic dipole (Euclid DR1 line)
 
-**Status**: active; **Euclid DR1-Foundation 2026-11-12** (DR1 slipped from 21 Oct; complete DR1 mid-2027) · **Code**: [`celestrium/dipole/`](../../celestrium/dipole/) · [`scripts/dipole/`](../../scripts/dipole/) · earlier pipeline in [`Archive/2026-06-G-dipole/`](../../Archive/2026-06-G-dipole/ARCHIVE.md)
+**Status**: active; Euclid DR1-Foundation released 12 Nov 2026 and forecast on its real footprint (a dress rehearsal: 1.6σ); complete DR1 mid-2027; Zone of Avoidance result due 14 Dec 2026 · **Code**: [`celestrium/dipole/`](../../celestrium/dipole/) · [`scripts/dipole/`](../../scripts/dipole/) · earlier pipeline in [`Archive/2026-06-G-dipole/`](../../Archive/2026-06-G-dipole/ARCHIVE.md)
 **Ledger**: EXP-2026-B, E, I, J, K, L, O, P, W, 01, 05 (re-scoped), 07
 
 ## What stands after the 2026-10-14 audit
@@ -61,7 +61,7 @@ Every dipole measurement masks the Galactic plane, |b| < 20–30°, because opti
 1. ~~**Clustering-aware errors**~~ done for CatWISE (Secrest+21) and Quaia, 2026-11-27 (EXP-2026-07, above). Remaining: NVSS/RACS/LoTSS radio samples. Originally: for every dipole amplitude, lognormal/Gaussian mocks with the real mask and selection function (≥10³), or jackknife over sky patches. Requirement for any significance.
 2. **Purification without spatial priors**: retrain without (l, b), assert checkpoint loads, model the post-cut selection mask (fixes B, J, L).
 3. **Multi-tracer co-inference** with a working optimiser (verify max lnL(H2) ≥ max lnL(H1)) and overdispersed likelihood (fixes W).
-4. **Euclid DR1-Foundation day-one** (12 Nov 2026; was 21 Oct): σ_D forecast on the real DR1 footprint first, then the measurement. The headline is a measurement with honest errors, whatever its sign.
+4. **Euclid DR1**: ~~σ_D forecast on the real DR1-Foundation footprint~~ done 2026-11-27 (1.6σ with 2,000 mocks: a dress rehearsal, it cannot separate the claimed anomaly from clustering). The measurement waits for the complete DR1 (mid-2027). The headline is a measurement with honest errors, whatever its sign.
 
 ---
 

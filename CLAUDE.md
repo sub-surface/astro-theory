@@ -10,7 +10,7 @@ Read this first when picking up work in this repo.
 **Celestrium** is Leon's and Claude's astrophysics research instrument: data access to the major archives,
 calibrated inference machinery, and a set of research programmes run on real data with honest uncertainties.
 
-**Research programmes** (one page each in [`docs/programmes/`](./docs/programmes/)):
+**Research programmes** (one page each in [`docs/programmes/`](./docs/programmes/); all five side by side, with state, next step and next date, in the board in [`docs/README.md`](./docs/README.md#programme-board): keep it current):
 - **P1 Cosmic dipole** ([`dipole.md`](./docs/programmes/dipole.md)): Quaia/CatWISE/NVSS machinery; Euclid DR1-Foundation (12 Nov 2026; full DR1 mid-2027).
 - **P2 Accreting white dwarfs & recurrent novae** ([`novae.md`](./docs/programmes/novae.md)): T CrB status, the symbiotic RN family, "who's next".
 - **P3 Calibrated triage engines** ([`transients.md`](./docs/programmes/transients.md)): evidential classifiers + conformal gating, being rebuilt on real labelled data.
@@ -41,7 +41,7 @@ celestrium/                 the package
   cli.py hub.py dashboard.py config.py paths.py net.py watchlist.py modal_app.py   surfaces and shared infrastructure
 scripts/<programme>/        runnable experiments: dipole/ novae/ engines/ transients/ particles/ explore/ infra/
 docs/                       ledger.md, programmes/, results/, figures/, reference/, engineering/, manuscripts/, history/
-tests/                      hermetic test suite (`python -m pytest`; 274 fast tests, slow ones marked `slow`)
+tests/                      hermetic test suite (`python -m pytest`; 337 fast tests, slow ones marked `slow`)
 data/ checkpoints/ cache/   local only (git-ignored)
 Archive/                    shelved June 2026 dipole pipeline (G)
 site/                       public site (astro.subsurfaces.net): hub + object pages, generated from docs/ at build
@@ -85,7 +85,7 @@ New programme code goes in its subpackage and its scripts in `scripts/<programme
 
 ### F. Hermetic Test Integrity
 - **Standard**: All tests in `tests/` must execute 100% hermetically without internet access. Data streamers, brokers (GraceDB, ALeRCE), and TAP clients must supply local synthetic/cached fallbacks.
-- Verify regularly: `python -m pytest` (274 fast tests pass as of 2026-10-14).
+- Verify regularly: `python -m pytest` (337 fast tests pass as of 2026-12-02).
 
 ### G. Windows PowerShell UTF-8 Encoding for Modal CLI
 - **Gotcha**: Windows PowerShell defaults to `cp1252` encoding, causing Modal CLI to crash with `'charmap' codec can't encode character '\u2713'` (checkmark) when rendering terminal status.
